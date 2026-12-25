@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Entrenador AI" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Entrenador AI — Mesociclo 1</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232563eb'/%3E%3Ctext x='50' y='64' text-anchor='middle' font-size='48' font-family='system-ui,sans-serif' font-weight='800' fill='white'%3EE%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%232563eb'/%3E%3Ctext x='90' y='118' text-anchor='middle' font-size='88' font-family='system-ui,sans-serif' font-weight='800' fill='white'%3EE%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --content: #1e293b;
+      --border: #293548;
+      --fg: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --water: #06b6d4;
+    }
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --content: #f8fafc;
+      --border: #cbd5e1;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --success: #16a34a;
+      --warning: #d97706;
+      --water: #0891b2;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.45;
+      font-size: 14px;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+    }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .subcard {
+      background: var(--content);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+    }
+    .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .badge.primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .badge.fuerza { border-color: var(--primary); color: var(--primary); }
+    .badge.agua { border-color: var(--water); color: var(--water); }
+    .badge.hito { border-color: var(--success); color: var(--success); }
+    h1 { font-size: 19px; margin: 6px 0 4px; letter-spacing: -0.01em; }
+    h2 { font-size: 16px; margin: 0 0 4px; }
+    h3 { font-size: 15px; margin: 0; }
+    .muted { color: var(--muted); font-size: 12.5px; margin: 0; }
+    .btn {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--fg);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn.primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .btn.full { width: 100%; }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      white-space: nowrap;
+      flex: 0 0 auto;
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .cal-item {
+      text-align: left;
+      background: var(--content);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      color: var(--fg);
+      cursor: pointer;
+      width: 100%;
+    }
+    .cal-item.today { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+    .ex-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    @media (min-width: 720px) {
+      .ex-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .photos {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .photo-box {
+      position: relative;
+      background: var(--content);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      aspect-ratio: 4 / 3;
+    }
+    .photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-tag {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.8);
+      color: #fff;
+    }
+    ul, ol { margin: 6px 0 0; padding-left: 18px; }
+    li { margin-bottom: 4px; color: var(--muted); font-size: 13px; }
+    .sets-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .set-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .set-pill.done { border-color: var(--success); color: var(--success); background: var(--content); }
+    .log-input {
+      width: 100%;
+      max-width: 300px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--fg);
+      font-size: 13px;
+    }
+    .timer-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      z-index: 40;
+    }
+    .timer-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .timer-num {
+      font-variant-numeric: tabular-nums;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 18px;
+      font-weight: 800;
+      min-width: 56px;
+    }
+    .toast {
+      position: fixed;
+      top: calc(14px + env(safe-area-inset-top));
+      right: 14px;
+      background: var(--card);
+      border: 1px solid var(--primary);
+      color: var(--fg);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      display: none;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="card">
+      <div class="row">
+        <div>
+          <span class="badge primary">Mesociclo 1</span>
+          <span class="muted" style="margin-left:6px;">25 dic – 13 ene · Waterpolo guiado 14 ene</span>
+          <h1>Entrenador AI — Visor Diario</h1>
+          <p class="muted">Fotos Inicio/Fin, vídeos verificados en YouTube, checklist de series y temporizador.</p>
+        </div>
+        <div class="row">
+          <button id="btn-theme" class="btn" type="button">Tema</button>
+          <button id="btn-export" class="btn" type="button">Copiar registro</button>
+          <button id="btn-reset" class="btn" type="button">Reset</button>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs" id="nav-tabs"></nav>
+    <main id="app"></main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="timer-bar">
+    <div class="timer-inner">
+      <div class="row">
+        <span class="muted">Descanso:</span>
+        <span class="timer-num" id="timer-display">00:00</span>
+        <span class="muted" id="timer-label">Listo</span>
+      </div>
+      <div class="row" style="gap:5px;">
+        <button class="btn timer-preset" data-sec="45" type="button">45s</button>
+        <button class="btn timer-preset" data-sec="60" type="button">60s</button>
+        <button class="btn timer-preset" data-sec="90" type="button">90s</button>
+        <button class="btn timer-preset" data-sec="120" type="button">2:00</button>
+        <button class="btn timer-preset" data-sec="180" type="button">3:00</button>
+        <button class="btn" id="timer-stop" type="button">Parar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DATA = {"calendar": [{"fecha": "2026-12-25", "dia": "Vie 25 dic", "badge": "HOY · Navidad", "sesion": "Casa C1 (Ajustada)", "tab": "C1", "tipo": "fuerza", "nota": "Dominadas 3×2 + goma + TRX exigente (RIR 1–2)"}, {"fecha": "2026-12-26", "dia": "Sáb 26 dic", "badge": "Agua", "sesion": "Piscina 1 (1700 m)", "tab": "PISCINA", "tipo": "agua", "nota": "10×100 m c/1:45 constantes + Movilidad 10 min"}, {"fecha": "2026-12-27", "dia": "Dom 27 dic", "badge": "Descanso", "sesion": "Descanso total", "tab": "MOVILIDAD", "tipo": "descanso", "nota": "Paseo suave 30–45 min opcional"}, {"fecha": "2026-12-28", "dia": "Lun 28 dic", "badge": "Fuerza", "sesion": "Gimnasio A (G1)", "tab": "G1", "tipo": "fuerza", "nota": "Calibración de cargas externas a RIR 2"}, {"fecha": "2026-12-29", "dia": "Mar 29 dic", "badge": "Agua", "sesion": "Piscina 2 (1800 m)", "tab": "PISCINA", "tipo": "agua", "nota": "Específico waterpolo + 10×100 c/1:45 progresivos + Movilidad"}, {"fecha": "2026-12-30", "dia": "Mié 30 dic", "badge": "Fuerza", "sesion": "Gimnasio B (G2)", "tab": "G2", "tipo": "fuerza", "nota": "Calibración de cargas externas a RIR 2"}, {"fecha": "2026-12-31", "dia": "Jue 31 dic", "badge": "Agua / Bici", "sesion": "Piscina 3 (1600 m) o Bici Z2", "tab": "PISCINA", "tipo": "agua", "nota": "4×200 c/3:35 + intermitente (o 45–60 min bici Z2)"}, {"fecha": "2027-01-01", "dia": "Vie 1 ene", "badge": "Año Nuevo", "sesion": "Descanso total", "tab": "MOVILIDAD", "tipo": "descanso", "nota": "Descanso semanal obligatorio"}, {"fecha": "2027-01-02", "dia": "Sáb 2 ene", "badge": "Fuerza", "sesion": "Casa C1 (Sem 2)", "tab": "C1", "tipo": "fuerza", "nota": "Subir dominadas estrictas a 4×2 @ RIR 1"}, {"fecha": "2027-01-03", "dia": "Dom 3 ene", "badge": "Agua / Bici", "sesion": "Piscina 1 (1700 m) o Bici Z2", "tab": "PISCINA", "tipo": "agua", "nota": "10×100 c/1:45 mejorando media de tiempo"}, {"fecha": "2027-01-04", "dia": "Lun 4 ene", "badge": "Fuerza", "sesion": "Gimnasio A (G1 · Sem 2)", "tab": "G1", "tipo": "fuerza", "nota": "RIR 1–2 · Doble progresión sobre marcas del 28 dic"}, {"fecha": "2027-01-05", "dia": "Mar 5 ene", "badge": "Agua", "sesion": "Piscina 2 (1800 m)", "tab": "PISCINA", "tipo": "agua", "nota": "Piernas/cabeza fuera + 10×100 progresivos"}, {"fecha": "2027-01-06", "dia": "Mié 6 ene", "badge": "Reyes", "sesion": "Casa C1 (Sem 2/3)", "tab": "C1", "tipo": "fuerza", "nota": "Mantener estímulo en festivo (RIR 1–2)"}, {"fecha": "2027-01-07", "dia": "Jue 7 ene", "badge": "Agua + Balón", "sesion": "Piscina 3 + Pases/Tiros", "tab": "PISCINA", "tipo": "agua", "nota": "1600 m + 10 min pases/tiros al 60–75%"}, {"fecha": "2027-01-08", "dia": "Vie 8 ene", "badge": "Fuerza", "sesion": "Gimnasio B (G2 · Sem 3)", "tab": "G2", "tipo": "fuerza", "nota": "RIR 1–2 · Doble progresión sobre marcas del 30 dic"}, {"fecha": "2027-01-09", "dia": "Sáb 9 ene", "badge": "Bici / Agua", "sesion": "Bici Z2 (45–60 min) o Piscina 1", "tab": "PISCINA", "tipo": "agua", "nota": "Gasto aeróbico sin castigar hombros"}, {"fecha": "2027-01-10", "dia": "Dom 10 ene", "badge": "Descanso", "sesion": "Descanso total", "tab": "MOVILIDAD", "tipo": "descanso", "nota": "Descanso semanal"}, {"fecha": "2027-01-11", "dia": "Lun 11 ene", "badge": "Fuerza", "sesion": "Gimnasio A (G1 · Sem 3)", "tab": "G1", "tipo": "fuerza", "nota": "Último día de vacaciones; consolidar cargas"}, {"fecha": "2027-01-12", "dia": "Mar 12 ene", "badge": "Agua / Bici", "sesion": "Piscina 2 o Bici Z2", "tab": "PISCINA", "tipo": "agua", "nota": "Último aeróbico previo al waterpolo guiado"}, {"fecha": "2027-01-13", "dia": "Mié 13 ene", "badge": "Fuerza", "sesion": "Casa C1 (RIR 2 moderado)", "tab": "C1", "tipo": "fuerza", "nota": "Sin fatigar hombros antes del estreno del jueves 14"}, {"fecha": "2027-01-14", "dia": "Jue 14 ene", "badge": "Temporada", "sesion": "Inicio Waterpolo Guiado", "tab": "CALENDARIO", "tipo": "hito", "nota": "Entrenamiento dirigido con tu entrenador (integraremos G1/G2/C1 alrededor)"}], "sessions": {"C1": {"titulo": "Sesión C1 — Casa (Barra + TRX + Gomas)", "subtitulo": "~40 min · Calentamiento (6 min): rotaciones torácicas 1×8/lado, dislocaciones goma 1×12, Band Pull-Apart 1×15.", "extras": null, "ejercicios": [{"id": "Pullups", "nombre": "Dominadas estrictas", "series": 3, "reps": "2 (Sem 2: 4×2)", "rir": "RIR 1", "descansoSec": 120, "descansoTxt": "2 min", "musculos": "Primarios: lats · Secundarios: biceps, middle back", "videoUrl": "https://www.youtube.com/watch?v=Hdc7Mw6BIEE", "videoLabel": "Jeff Nippard — Pull-Up Form", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pullups/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pullups/1.jpg"], "claves": ["Agarre prono algo más ancho que los hombros; inicia desde colgado activo (baja y junta ligeramente escápulas).", "Aprieta glúteos y abdomen (posición hollow) para evitar balanceo lumbar.", "Lleva los codos hacia las costillas/caderas hasta que la barbilla supere limpiamente la barra.", "Desciende controlado (2 s) hasta extender casi por completo los codos."], "errores": ["Dar tirones con las piernas (kipping) o acortar el recorrido abajo.", "Encoger los hombros hacia las orejas al subir."]}, {"id": "Band_Assisted_Pull-Up", "nombre": "Dominadas asistidas con goma", "series": 2, "reps": "6–8", "rir": "RIR 1–2", "descansoSec": 120, "descansoTxt": "2 min", "musculos": "Primarios: lats · Secundarios: abdominals, forearms, middle back", "videoUrl": "https://www.youtube.com/watch?v=5rR_bzBc1NA", "videoLabel": "Band Assisted Pull-Up Demo", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Band_Assisted_Pull-Up/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Band_Assisted_Pull-Up/1.jpg"], "claves": ["Ancla la goma en la barra e introduce pie o rodilla (el pie da algo más de ayuda abajo).", "Usa la goma más fina que te permita completar 6–8 reps limpias dejando 1–2 en recámara.", "Mismo patrón estricto que la dominada libre: pecho hacia la barra y bajada controlada 2–3 s."], "errores": ["Rebotar en la parte baja aprovechando el elástico.", "Dejar caer la cabeza hacia delante al final de la subida."]}, {"id": "Suspended_Push-Up", "nombre": "Flexiones en TRX", "series": 3, "reps": "8–12", "rir": "RIR 1–2", "descansoSec": 90, "descansoTxt": "90 s", "musculos": "Primarios: chest · Secundarios: shoulders, triceps", "videoUrl": "https://www.youtube.com/watch?v=jk4MGqOmjn4", "videoLabel": "TRX Push-Up Demo", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Suspended_Push-Up/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Suspended_Push-Up/1.jpg"], "claves": ["Ajusta las correas bajas (~15–30 cm del suelo); cuanto más horizontal el cuerpo, mayor dificultad.", "Bloquea abdomen y glúteos formando una línea recta cabeza-talones.", "Baja con codos a ~45° del torso (no a 90° abiertos) hasta notar estiramiento profundo en pectoral.", "Empuja separando el cuerpo del suelo sin que las correas rocen/desgarren los brazos."], "errores": ["Dejar caer la cadera (hiperextensión lumbar).", "Abrir demasiado los codos (estrés anterior de hombro)."]}, {"id": "Suspended_Row", "nombre": "Remo invertido en TRX", "series": 3, "reps": "10–12", "rir": "RIR 1–2", "descansoSec": 90, "descansoTxt": "90 s", "musculos": "Primarios: middle back · Secundarios: biceps, lats", "videoUrl": "https://www.youtube.com/watch?v=fW_jdwZT804", "videoLabel": "TRX Row Tutorial", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Suspended_Row/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Suspended_Row/1.jpg"], "claves": ["Colócate debajo del punto de anclaje; avanza los pies hacia delante (o súbelos a una silla) para que 10–12 reps cuesten de verdad.", "Cuerpo en plancha rígida desde talones hasta hombros.", "Inicia juntando escápulas y tira llevando las manos hacia las costillas bajas, pausa 1 s arriba.", "Baja despacio (2 s) hasta extender brazos sin perder tensión escapular."], "errores": ["Dejar que la cadera caiga o dar golpe de cadera para subir.", "Tirar hacia el cuello encogiendo trapecio superior."]}, {"id": "Suspended_Split_Squat", "nombre": "Sentadilla búlgara en TRX", "series": 3, "reps": "8–12/pierna", "rir": "RIR 1–2", "descansoSec": 90, "descansoTxt": "90 s", "musculos": "Primarios: quadriceps · Secundarios: abductors, adductors, calves, glutes, hamstrings", "videoUrl": "https://www.youtube.com/watch?v=bMTfjhpqxTM", "videoLabel": "TRX Bulgarian Split Squat Form", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Suspended_Split_Squat/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Suspended_Split_Squat/1.jpg"], "claves": ["Coloca el empeine trasero en un estribo del TRX (~altura de rodilla) y da un paso firme hacia delante.", "Inclina ligeramente el torso (10–15°) y baja controlando en 2–3 s llevando la rodilla trasera hacia el suelo.", "Mantén la rodilla delantera alineada con la punta del pie (sin colapsar hacia dentro).", "Empuja fuerte a través de todo el pie delantero hasta extender cadera."], "errores": ["Quedarse demasiado cerca del anclaje (sobrecarga la rodilla).", "Perder estabilidad del pie delantero o arquear la zona lumbar."]}, {"id": "External_Rotation_with_Band", "nombre": "Rotación externa de hombro con goma", "series": 2, "reps": "15/lado", "rir": "RIR 2", "descansoSec": 45, "descansoTxt": "45 s", "musculos": "Primarios: shoulders", "videoUrl": "https://www.youtube.com/watch?v=4HqMXMn3FBk", "videoLabel": "Band External Rotation — Rotator Cuff", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/External_Rotation_with_Band/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/External_Rotation_with_Band/1.jpg"], "claves": ["Ancla una goma ligera a la altura del codo; codo flexionado a 90° y pegado a las costillas (puedes sujetar una toalla doblada).", "Rota el antebrazo hacia fuera manteniendo el codo fijo como bisagra.", "Pausa 1 s al final del recorrido y vuelve muy despacio (2–3 s) resistiendo la goma."], "errores": ["Separar el codo del torso o girar el tronco para hacer trampa.", "Usar una goma demasiado dura que active trapecio en vez del manguito rotador."]}, {"id": "Suspended_Fallout", "nombre": "Extensiones de core en TRX (Fallout)", "series": 3, "reps": "8–12", "rir": "RIR 1–2", "descansoSec": 60, "descansoTxt": "60 s", "musculos": "Primarios: abdominals · Secundarios: chest, lower back, shoulders", "videoUrl": "https://www.youtube.com/watch?v=gEXB2iWhoIM", "videoLabel": "How To Do a TRX Fallout", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Suspended_Fallout/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Suspended_Fallout/1.jpg"], "claves": ["De pie de espaldas al anclaje, agarra las asas con brazos extendidos al frente e inclina el cuerpo.", "Aprieta glúteos y mete costillas (retroversión pélvica) antes de empezar.", "Lleva los brazos progresivamente por encima de la cabeza dejando caer el cuerpo en bloque sin arquear la espalda baja.", "Regresa tirando desde dorsal y abdomen manteniendo la pelvis bloqueada."], "errores": ["Dejar que la zona lumbar se hunda/arquee al extender brazos (si pasa, acorta el rango o da un paso adelante)."]}]}, "G1": {"titulo": "Sesión G1 — Gimnasio A", "subtitulo": "~50–55 min · Semana 1: calibrar cargas a RIR 2 con 2–3 aproximaciones. Desde Sem 2: RIR 1–2.", "extras": null, "ejercicios": [{"id": "Barbell_Squat", "nombre": "Sentadilla con barra", "series": 3, "reps": "6–8", "rir": "RIR 2 → 1–2", "descansoSec": 150, "descansoTxt": "2–3 min", "musculos": "Primarios: quadriceps · Secundarios: calves, glutes, hamstrings, lower back", "videoUrl": "https://www.youtube.com/watch?v=gXGsYUHQ8TY", "videoLabel": "Ultimate Squat Form Guide", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Squat/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Squat/1.jpg"], "claves": ["Apoya la barra firme sobre trapecio, pies a anchura de hombros con puntas ligeramente abiertas (15–30°).", "Toma aire hacia el abdomen (bracing 360°) antes de iniciar cada repetición.", "Baja controlado (2–3 s) doblando caderas y rodillas a la vez hasta paralelo o donde mantengas espalda neutra.", "Sube empujando con el pie completo manteniendo rodillas en línea con las puntas."], "errores": ["Levantar talones o meter rodillas hacia dentro (valgo).", "Perder tensión lumbar abajo (guiño glúteo acusado)."]}, {"id": "Dumbbell_Bench_Press", "nombre": "Press banca con mancuernas", "series": 3, "reps": "8–10", "rir": "RIR 2 → 1–2", "descansoSec": 120, "descansoTxt": "2 min", "musculos": "Primarios: chest · Secundarios: shoulders, triceps", "videoUrl": "https://www.youtube.com/watch?v=SHsUIZiNdeY", "videoLabel": "Athlean-X — Dumbbell Bench Press", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Bench_Press/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Bench_Press/1.jpg"], "claves": ["Pies firmes en el suelo, escápulas retraídas y deprimidas contra el banco.", "Baja las mancuernas con codos a ~45° respecto al torso (protección clave para hombro de waterpolista).", "Llega hasta estiramiento cómodo a la altura del pecho con antebrazos verticales.", "Empuja en ligero arco hacia arriba sin chocar mancuernas ni perder posición escapular."], "errores": ["Abrir codos a 90° en T (pinzamiento anterior de hombro).", "Despegar hombros hacia delante arriba."]}, {"id": "Seated_Cable_Rows", "nombre": "Remo sentado en polea", "series": 3, "reps": "8–12", "rir": "RIR 2 → 1–2", "descansoSec": 120, "descansoTxt": "2 min", "musculos": "Primarios: middle back · Secundarios: biceps, lats, shoulders", "videoUrl": "https://www.youtube.com/watch?v=UCXxvVItLoM", "videoLabel": "Renaissance Periodization — Seated Cable Row", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Cable_Rows/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Cable_Rows/1.jpg"], "claves": ["Pecho alto, rodillas ligeramente flexionadas y espalda neutra.", "Permite una ligera protracción escapular adelante para estirar bien la espalda (sin redondear lumbar).", "Inicia retrayendo escápulas y tira de los codos hacia atrás hasta tocar el abdomen bajo; pausa breve.", "Controla el retorno en 2 s."], "errores": ["Balancear el tronco atrás con inercia lumbar.", "Encoger trapecios hacia las orejas."]}, {"id": "Seated_Leg_Curl", "nombre": "Curl femoral sentado", "series": 3, "reps": "10–12", "rir": "RIR 2 → 1", "descansoSec": 90, "descansoTxt": "90 s", "musculos": "Primarios: hamstrings", "videoUrl": "https://www.youtube.com/watch?v=Orxowest56U", "videoLabel": "Renaissance Periodization — Seated Leg Curl", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Leg_Curl/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Leg_Curl/1.jpg"], "claves": ["Alinea el eje de la máquina con tus rodillas y ajusta la almohadilla de muslos bien firme.", "Flexiona la rodilla llevando los talones atrás todo el rango posible y aprieta 1 s.", "Vuelve despacio (2–3 s) hasta extender casi por completo para aprovechar el estiramiento con cadera flexionada."], "errores": ["Despegar la espalda del respaldo para hacer fuerza con el tronco.", "Recortar el recorrido en extensión."]}, {"id": "Face_Pull", "nombre": "Face pull en polea", "series": 3, "reps": "15", "rir": "RIR 2 → 1–2", "descansoSec": 60, "descansoTxt": "60–90 s", "musculos": "Primarios: shoulders · Secundarios: middle back", "videoUrl": "https://www.youtube.com/watch?v=eIq5CB9JfKE", "videoLabel": "Athlean-X — Face Pull Proper Form", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Face_Pull/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Face_Pull/1.jpg"], "claves": ["Polea a la altura de la cara/pecho superior con cuerda; agarre neutro (pulgares apuntando hacia ti al tirar).", "Tira hacia la frente separando las manos mientras rotas externamente los hombros (posición de doble bíceps).", "Las manos deben acabar al menos a la altura o por detrás de los codos, nunca los codos por detrás de las manos.", "Aguanta 1 s en contracción y regresa controlado."], "errores": ["Cargar demasiado peso y convertirlo en un remo inclinado hacia atrás.", "Dejar rotación interna (codos atrás, manos adelante)."]}, {"id": "Pallof_Press", "nombre": "Pallof press en polea", "series": 2, "reps": "12/lado", "rir": "RIR 2 → 1–2", "descansoSec": 60, "descansoTxt": "60 s", "musculos": "Primarios: abdominals · Secundarios: chest, shoulders, triceps", "videoUrl": "https://www.youtube.com/watch?v=6wV02D5aAWA", "videoLabel": "Cable Pallof Press Tutorial", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pallof_Press/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pallof_Press/1.jpg"], "claves": ["Polea a altura del esternón, colócate de lado y da 1–2 pasos laterales para generar tensión constante.", "Pies a anchura de hombros, rodillas ligeramente flexionadas, abdomen y glúteos activados.", "Empuja el agarre recto al frente del esternón, aguanta 1–2 s resistiendo que el cable te gire el tronco y vuelve al pecho."], "errores": ["Rotar caderas o hombros hacia la polea.", "Desviar las manos hacia el lado del cable al extender."]}]}, "G2": {"titulo": "Sesión G2 — Gimnasio B", "subtitulo": "~50–55 min · Cadena posterior (antídoto 10 h sentado), pectoral superior y refuerzo de dominadas.", "extras": null, "ejercicios": [{"id": "Romanian_Deadlift", "nombre": "Peso muerto rumano con barra (RDL)", "series": 3, "reps": "6–8", "rir": "RIR 2 → 1–2", "descansoSec": 150, "descansoTxt": "2–3 min", "musculos": "Primarios: hamstrings · Secundarios: calves, glutes, lower back", "videoUrl": "https://www.youtube.com/watch?v=_oyxCn2iSjU", "videoLabel": "Jeff Nippard — How To Do Romanian Deadlifts", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Romanian_Deadlift/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Romanian_Deadlift/1.jpg"], "claves": ["Comienza de pie con la barra pegada a los muslos, escápulas firmes (dorsal activo) y rodillas con flexión suave fija (10–15°).", "Inicia empujando la cadera hacia atrás (bisagra de cadera), NO agachándote hacia abajo.", "Mantén la barra rozando muslos/espinillas hasta notar estiramiento máximo de isquios (normalmente bajo la rodilla/media espinilla) sin redondear espalda.", "Sube empujando la cadera adelante y contrayendo glúteos sin hiperextender la zona lumbar arriba."], "errores": ["Alejar la barra de las piernas (multiplica la carga sobre lumbar).", "Bajar demasiado perdiendo la curvatura neutra de la espalda."]}, {"id": "Incline_Dumbbell_Press", "nombre": "Press inclinado con mancuernas (30°)", "series": 3, "reps": "8–10", "rir": "RIR 2 → 1–2", "descansoSec": 120, "descansoTxt": "2 min", "musculos": "Primarios: chest · Secundarios: shoulders, triceps", "videoUrl": "https://www.youtube.com/watch?v=0f6-uCUKqgA", "videoLabel": "Renaissance Periodization — Incline Dumbbell Press", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Incline_Dumbbell_Press/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Incline_Dumbbell_Press/1.jpg"], "claves": ["Ajusta el banco a 30° (no a 45° para no sobrecargar deltoide anterior).", "Retrae escápulas, pecho alto y codos a ~45° respecto al torso.", "Baja controlado hasta un estiramiento limpio en pectoral superior y sube sin perder estabilidad del hombro."], "errores": ["Banco demasiado vertical (45–60°) que convierte el ejercicio en press de hombro.", "Despegar glúteo o perder alineación muñeca-codo."]}, {"id": "Close-Grip_Front_Lat_Pulldown", "nombre": "Jalón al pecho agarre estrecho / neutro", "series": 3, "reps": "8–12", "rir": "RIR 2 → 1–2", "descansoSec": 120, "descansoTxt": "2 min", "musculos": "Primarios: lats · Secundarios: biceps, middle back, shoulders", "videoUrl": "https://www.youtube.com/watch?v=KgZqDuNx7rI", "videoLabel": "Neutral / Close Grip Lat Pulldown Tutorial", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Close-Grip_Front_Lat_Pulldown/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Close-Grip_Front_Lat_Pulldown/1.jpg"], "claves": ["Usa agarre neutro estrecho o medio (triángulo V o barra paralela) — muy amable con hombros y transferible a dominadas.", "Fija rodillas bajo el rodillo, ligera inclinación fija del torso (10–15°).", "Inicia deprimiendo escápulas y dirige los codos hacia abajo pegados a los costados hasta el pecho superior.", "Sube controlado hasta estirar por completo el dorsal."], "errores": ["Tirar hacia atrás balanceando el torso con cada repetición.", "Llevar los codos muy atrás redondeando los hombros adelante."]}, {"id": "Dumbbell_Lunges", "nombre": "Zancadas con mancuernas", "series": 3, "reps": "8–10/pierna", "rir": "RIR 2 → 1–2", "descansoSec": 90, "descansoTxt": "90–120 s", "musculos": "Primarios: quadriceps · Secundarios: calves, glutes, hamstrings", "videoUrl": "https://www.youtube.com/watch?v=mAgbXQdd4LM", "videoLabel": "PureGym — Dumbbell Lunges Demo", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Lunges/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Lunges/1.jpg"], "claves": ["Mancuernas a los lados, pecho erguido y core firme.", "Da un paso controlado (hacia delante o hacia atrás; atrás es aún más suave para rodillas) y baja hasta ~90° en ambas rodillas.", "Empuja fuerte con la pierna delantera manteniendo rodilla alineada con el pie."], "errores": ["Golpear el suelo con la rodilla trasera o dar pasos demasiado cortos/inestables.", "Caminar sobre una cuerda floja (mantén anchura de caderas entre pies)."]}, {"id": "Seated_Side_Lateral_Raise", "nombre": "Elevaciones laterales sentado", "series": 2, "reps": "12–15", "rir": "RIR 2 → 1", "descansoSec": 60, "descansoTxt": "60 s", "musculos": "Primarios: shoulders", "videoUrl": "https://www.youtube.com/watch?v=yKAxVcU3nfw", "videoLabel": "Seated Dumbbell Lateral Raise Tutorial", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Side_Lateral_Raise/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Side_Lateral_Raise/1.jpg"], "claves": ["Sentado erguido (evita balanceo), codos casi extendidos (ligera flexión suave).", "Eleva en el plano escapular (~20–30° por delante de la línea lateral pura) pensando en alejar las mancuernas hacia las paredes, no hacia arriba.", "Sube hasta altura de hombros, breve pausa y baja despacio."], "errores": ["Encoger trapecios hacia las orejas.", "Girar pulgares hacia abajo (rotación interna + pinzamiento subacromial)."]}, {"id": "Hanging_Leg_Raise", "nombre": "Elevación de piernas / rodillas colgado", "series": 2, "reps": "10–12", "rir": "RIR 2 → 1", "descansoSec": 60, "descansoTxt": "60 s", "musculos": "Primarios: abdominals", "videoUrl": "https://www.youtube.com/watch?v=Pr1ieGZ5atk", "videoLabel": "Athlean-X — Hanging Leg Raise", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Hanging_Leg_Raise/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Hanging_Leg_Raise/1.jpg"], "claves": ["Cuelga estable (hombros activos) evitando balanceo.", "La clave real es enrollar la pelvis hacia arriba (retroversión pélvica) llevando las rodillas/pies hacia el pecho, no solo subir las piernas con flexores de cadera.", "Si con piernas estiradas balanceas, hazlo con rodillas flexionadas pero subiendo bien la pelvis."], "errores": ["Balancearse tomando impulso en cada repetición.", "Subir solo a 90° sin flexionar la columna/pelvis."]}]}, "MOVILIDAD": {"titulo": "Bloque Corto de Movilidad y Salud de Hombro (10 min)", "subtitulo": "Hacer los días de piscina o tras 10 h sentado. No añade fatiga de fuerza.", "extras": ["Movilidad torácica ('open book' en cuadrupedia o tumbado lateral): 2 × 8/lado lento.", "Estiramiento flexor de cadera en media rodilla (con glúteo activo y retroversión pélvica): 2 × 30 s/lado."], "ejercicios": [{"id": "Band_Pull_Apart", "nombre": "Separaciones de banda elástica", "series": 2, "reps": "15", "rir": "Suave", "descansoSec": 45, "descansoTxt": "45 s", "musculos": "Primarios: shoulders · Secundarios: middle back, traps", "videoUrl": "https://www.youtube.com/watch?v=3OYSIWaJJk4", "videoLabel": "Band Pull-Apart Tutorial", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Band_Pull_Apart/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Band_Pull_Apart/1.jpg"], "claves": ["Sujeta una goma ligera frente al pecho con brazos estirados (palmas arriba o neutras para más rotación externa).", "Abre los brazos llevando la goma al pecho mientras juntas escápulas atrás y abajo.", "Pausa 1 s y regresa sin perder del todo la tensión."], "errores": ["Arquear la espalda baja o encoger hombros hacia el cuello."]}, {"id": "External_Rotation_with_Band", "nombre": "Rotación externa de hombro con goma", "series": 2, "reps": "12/lado", "rir": "Suave", "descansoSec": 45, "descansoTxt": "45 s", "musculos": "Primarios: shoulders", "videoUrl": "https://www.youtube.com/watch?v=4HqMXMn3FBk", "videoLabel": "Band External Rotation — Rotator Cuff", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/External_Rotation_with_Band/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/External_Rotation_with_Band/1.jpg"], "claves": ["Ancla una goma ligera a la altura del codo; codo flexionado a 90° y pegado a las costillas (puedes sujetar una toalla doblada).", "Rota el antebrazo hacia fuera manteniendo el codo fijo como bisagra.", "Pausa 1 s al final del recorrido y vuelve muy despacio (2–3 s) resistiendo la goma."], "errores": ["Separar el codo del torso o girar el tronco para hacer trampa.", "Usar una goma demasiado dura que active trapecio en vez del manguito rotador."]}, {"id": "Dead_Bug", "nombre": "Bicho muerto (Dead Bug)", "series": 2, "reps": "8/lado", "rir": "Controlado", "descansoSec": 45, "descansoTxt": "45 s", "musculos": "Primarios: abdominals", "videoUrl": "https://www.youtube.com/watch?v=GbSC02oU3To", "videoLabel": "Dead Bug Guide — Physical Therapists", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dead_Bug/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dead_Bug/1.jpg"], "claves": ["Tumbado boca arriba, cadera y rodillas a 90°, brazos apuntando al techo.", "Pega la zona lumbar contra el suelo activando abdomen antes de moverte.", "Exhala lento mientras extiendes brazo derecho y pierna izquierda hasta casi tocar el suelo SIN despegar la lumbar.", "Vuelve al centro y alterna."], "errores": ["Ir rápido dejando un hueco bajo la espalda baja al estirar la pierna."]}]}, "PISCINA": {"titulo": "Sesiones de Piscina (sin técnica — acondicionamiento y waterpolo)", "subtitulo": "Calibradas a 10×100 m c/1:45. Activas hasta el 13 ene; desde el 14 ene entrenas waterpolo guiado.", "bloques": [{"nombre": "Piscina 1 — Umbral Aeróbico Base", "total": "1700 m · ~32 min", "pasos": ["Calentamiento (300 m): 200 crol + 100 espalda suave.", "Activación waterpolo (200 m): 4 × 50 m c/1:05 (25 m cabeza fuera ritmo vivo + 25 m crol fluido).", "Principal (1000 m): 10 × 100 m crol c/1:45 constantes (RPE 7–7.5/10). Anota tiempo medio por 100 m.", "Vuelta a la calma (200 m): espalda suave."]}, {"nombre": "Piscina 2 — Específico Waterpolo + Progresivo", "total": "1800 m · ~35 min", "pasos": ["Calentamiento (300 m): 200 crol + 100 espalda suave.", "Bloque waterpolo (300 m): 6 × 50 m c/1:10 (25 m piernas/cabeza fuera fuerte + 25 m crol). Alt. zona honda: 4 × 45 s eggbeater intenso + 200 m crol.", "Principal (1000 m): 10 × 100 m crol c/1:45 progresivos (1–5 aeróbico RPE 6.5–7; 6–10 umbral firme RPE 8/10).", "Vuelta a la calma (200 m): espalda suave."]}, {"nombre": "Piscina 3 — Aeróbico Zona 2 + Intermitente Waterpolo", "total": "1600 m · ~32 min", "pasos": ["Calentamiento (200 m): continuo suave.", "Aeróbico (800 m): 4 × 200 m c/3:35 en Zona 2 (o 800 m continuos).", "Intermitente waterpolo (400 m): 8 × 50 m c/1:05 (15 m salida explosiva cabeza fuera + 35 m crol control).", "Opcional con balón (desde 7 ene): 10 min pases + tiros progresivos al 60–75%.", "Vuelta a la calma (200 m): espalda suave."]}, {"nombre": "Alternativa Bici / Correr", "total": "Sustitución aeróbica — nunca quitar descanso", "pasos": ["Bici (preferente): 45–60 min Zona 2 (conversacional). Cero impacto y cero interferencia con piernas u hombros.", "Correr (secundaria): máx. 1–2 veces/sem, empezar 20–25 min muy suaves en Z2 para cuidar tendones y articulaciones."]}]}}};
+    const STORAGE_KEY = "entrenador_ai_iphone_v1";
+    let state = { tab: "CALENDARIO", checks: {}, logs: {}, theme: "dark" };
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (saved) state = { ...state, ...saved };
+    } catch (_) {}
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.getElementById("btn-theme").textContent = state.theme === "dark" ? "Modo claro" : "Modo oscuro";
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(t._tid);
+      t._tid = setTimeout(() => { t.style.display = "none"; }, 2600);
+    }
+
+    function beep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 880;
+        gain.gain.value = 0.12;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, 250);
+      } catch (_) {}
+    }
+
+    const TABS = [
+      { id: "CALENDARIO", label: "Calendario" },
+      { id: "C1", label: "Casa C1" },
+      { id: "G1", label: "Gym G1" },
+      { id: "G2", label: "Gym G2" },
+      { id: "PISCINA", label: "Piscina" },
+      { id: "MOVILIDAD", label: "Movilidad" }
+    ];
+
+    function getTodayIso() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function renderTabs() {
+      const nav = document.getElementById("nav-tabs");
+      nav.innerHTML = TABS.map(t => `<button class="tab ${state.tab === t.id ? "active" : ""}" data-tab="${t.id}" type="button">${t.label}</button>`).join("");
+      nav.querySelectorAll(".tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.tab = btn.dataset.tab;
+          saveState();
+          render();
+        });
+      });
+    }
+
+    function renderCalendar() {
+      const today = getTodayIso();
+      return `
+        <section class="card">
+          <div class="row">
+            <div>
+              <h2>Calendario Diario (25 dic – 14 ene)</h2>
+              <p class="muted">Toca cualquier día para abrir directamente la sesión con fotos y vídeos.</p>
+            </div>
+            <span class="badge">3 fuerza/sem · 1 descanso/sem</span>
+          </div>
+          <div class="cal-grid">
+            ${DATA.calendar.map(d => {
+              const isToday = d.fecha === today;
+              return `
+                <button class="cal-item ${isToday ? "today" : ""}" data-open="${d.tab}" type="button">
+                  <div class="row">
+                    <strong>${d.dia}</strong>
+                    <span class="badge ${d.tipo}">${isToday ? "HOY" : d.badge}</span>
+                  </div>
+                  <div style="font-weight:700; margin-top:6px;">${d.sesion}</div>
+                  <p class="muted" style="margin-top:4px;">${d.nota}</p>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderStrength(key) {
+      const s = DATA.sessions[key];
+      const extras = s.extras ? `
+        <div class="card">
+          <h3>Movilidad articular sin material (5 min)</h3>
+          <ul>${s.extras.map(x => `<li>${x}</li>`).join("")}</ul>
+        </div>` : "";
+      return `
+        <div class="card">
+          <h2>${s.titulo}</h2>
+          <p class="muted" style="margin-top:4px;">${s.subtitulo}</p>
+        </div>
+        ${extras}
+        ${s.ejercicios.map((ex, i) => {
+          const logKey = `${key}:${ex.id}`;
+          const logVal = (state.logs[logKey] || "").replace(/"/g, "&quot;");
+          const pills = Array.from({ length: ex.series }, (_, idx) => {
+            const ck = `${key}:${ex.id}:${idx}`;
+            const done = !!state.checks[ck];
+            return `<label class="set-pill ${done ? "done" : ""}"><input type="checkbox" class="set-cb" data-k="${ck}" ${done ? "checked" : ""} />S${idx + 1}</label>`;
+          }).join("");
+          const photos = ex.imgs && ex.imgs.length >= 2 ? `
+            <div class="photos">
+              <div class="photo-box"><img loading="lazy" src="${ex.imgs[0]}" alt="${ex.nombre} inicio" /><span class="photo-tag">INICIO</span></div>
+              <div class="photo-box"><img loading="lazy" src="${ex.imgs[1]}" alt="${ex.nombre} final" /><span class="photo-tag">FINAL</span></div>
+            </div>` : "";
+          return `
+            <article class="card">
+              <div class="row">
+                <div>
+                  <h3>#${i + 1} · ${ex.nombre}</h3>
+                  <p class="muted" style="margin-top:2px;">${ex.musculos}</p>
+                </div>
+                <div class="row" style="gap:6px;">
+                  <span class="badge">${ex.series} × ${ex.reps}</span>
+                  <span class="badge fuerza">${ex.rir}</span>
+                  <button class="btn rest-btn" data-sec="${ex.descansoSec}" data-name="${ex.nombre}" type="button">⏱ ${ex.descansoTxt}</button>
+                </div>
+              </div>
+              <div class="ex-grid">
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                  ${photos}
+                  <a class="btn primary full" href="${ex.videoUrl}" target="_blank" rel="noopener noreferrer">▶ Ver vídeo (${ex.videoLabel}) ↗</a>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                  <div class="subcard">
+                    <strong style="font-size:13px;">Claves técnicas</strong>
+                    <ul>${ex.claves.map(c => `<li>${c}</li>`).join("")}</ul>
+                  </div>
+                  <div class="subcard">
+                    <strong style="font-size:13px; color:var(--warning);">Errores a evitar</strong>
+                    <ul>${ex.errores.map(e => `<li>${e}</li>`).join("")}</ul>
+                  </div>
+                </div>
+              </div>
+              <div class="sets-bar">
+                <div class="row" style="gap:6px;">${pills}</div>
+                <input class="log-input" data-lk="${logKey}" value="${logVal}" placeholder="Peso / reps / RIR (ej. 60kg x 8,8,8 @RIR2)" />
+              </div>
+            </article>
+          `;
+        }).join("")}
+      `;
+    }
+
+    function renderPiscina() {
+      const p = DATA.sessions.PISCINA;
+      return `
+        <div class="card">
+          <h2>${p.titulo}</h2>
+          <p class="muted" style="margin-top:4px;">${p.subtitulo}</p>
+        </div>
+        ${p.bloques.map(b => `
+          <article class="card">
+            <div class="row">
+              <h3>${b.nombre}</h3>
+              <span class="badge agua">${b.total}</span>
+            </div>
+            <ol>${b.pasos.map(st => `<li>${st}</li>`).join("")}</ol>
+          </article>
+        `).join("")}
+      `;
+    }
+
+    function bindEvents() {
+      document.querySelectorAll(".cal-item").forEach(el => {
+        el.addEventListener("click", () => {
+          const t = el.dataset.open;
+          if (t && t !== "CALENDARIO") {
+            state.tab = t;
+            saveState();
+            render();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+        });
+      });
+      document.querySelectorAll(".set-cb").forEach(cb => {
+        cb.addEventListener("change", () => {
+          state.checks[cb.dataset.k] = cb.checked;
+          saveState();
+          render();
+        });
+      });
+      document.querySelectorAll(".log-input").forEach(inp => {
+        inp.addEventListener("input", () => {
+          state.logs[inp.dataset.lk] = inp.value;
+          saveState();
+        });
+      });
+      document.querySelectorAll(".rest-btn").forEach(b => {
+        b.addEventListener("click", () => startTimer(Number(b.dataset.sec), b.dataset.name));
+      });
+    }
+
+    function render() {
+      renderTabs();
+      const app = document.getElementById("app");
+      if (state.tab === "CALENDARIO") app.innerHTML = renderCalendar();
+      else if (state.tab === "PISCINA") app.innerHTML = renderPiscina();
+      else app.innerHTML = renderStrength(state.tab);
+      bindEvents();
+    }
+
+    let timerId = null, rem = 0;
+    function fmt(s) {
+      return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+    }
+    function startTimer(sec, label) {
+      clearInterval(timerId);
+      rem = sec;
+      document.getElementById("timer-display").textContent = fmt(rem);
+      document.getElementById("timer-label").textContent = label;
+      timerId = setInterval(() => {
+        rem -= 1;
+        if (rem <= 0) {
+          clearInterval(timerId);
+          document.getElementById("timer-display").textContent = "00:00";
+          document.getElementById("timer-label").textContent = "¡Siguiente serie!";
+          beep();
+          showToast(`Descanso terminado (${label})`);
+        } else {
+          document.getElementById("timer-display").textContent = fmt(rem);
+        }
+      }, 1000);
+    }
+
+    document.querySelectorAll(".timer-preset").forEach(b => b.addEventListener("click", () => startTimer(Number(b.dataset.sec), b.textContent)));
+    document.getElementById("timer-stop").addEventListener("click", () => {
+      clearInterval(timerId);
+      document.getElementById("timer-display").textContent = "00:00";
+      document.getElementById("timer-label").textContent = "Detenido";
+    });
+    document.getElementById("btn-theme").addEventListener("click", () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      saveState();
+      applyTheme();
+    });
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      state.checks = {};
+      saveState();
+      render();
+      showToast("Checks reiniciados");
+    });
+    document.getElementById("btn-export").addEventListener("click", async () => {
+      const k = ["C1", "G1", "G2", "MOVILIDAD"].includes(state.tab) ? state.tab : "C1";
+      const s = DATA.sessions[k];
+      const lines = [`Registro sesión ${k} (${getTodayIso()}):`];
+      s.ejercicios.forEach(ex => {
+        const done = Array.from({ length: ex.series }, (_, i) => state.checks[`${k}:${ex.id}:${i}`]).filter(Boolean).length;
+        const note = state.logs[`${k}:${ex.id}`] || "sin nota";
+        lines.push(`- ${ex.id}: ${done}/${ex.series} series | ${note}`);
+      });
+      try {
+        await navigator.clipboard.writeText(lines.join("\n"));
+        showToast(`Registro de ${k} copiado`);
+      } catch (_) {
+        showToast("Copia manual requerida en este navegador");
+      }
+    });
+
+    applyTheme();
+    render();
+  </script>
+</body>
+</html>
