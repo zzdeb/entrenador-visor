@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Plan Begoña" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Plan Begoña — Entrenamiento y Nutrición</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230d9488'/%3E%3Ctext x='50' y='65' text-anchor='middle' font-size='50' font-family='system-ui,sans-serif' font-weight='800' fill='white'%3EB%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230d9488'/%3E%3Ctext x='90' y='118' text-anchor='middle' font-size='88' font-family='system-ui,sans-serif' font-weight='800' fill='white'%3EB%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --content: #1e293b;
+      --border: #293548;
+      --fg: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #14b8a6;
+      --primary-fg: #042f2e;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --water: #38bdf8;
+    }
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --content: #f8fafc;
+      --border: #cbd5e1;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #0d9488;
+      --primary-fg: #ffffff;
+      --success: #16a34a;
+      --warning: #d97706;
+      --water: #0284c7;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.45;
+      font-size: 14px;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+    }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .subcard { background: var(--content); border: 1px solid var(--border); border-radius: 10px; padding: 11px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+    .badge.primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .badge.fuerza { border-color: var(--primary); color: var(--primary); }
+    .badge.agua { border-color: var(--water); color: var(--water); }
+    .badge.hito { border-color: var(--success); color: var(--success); }
+    h1 { font-size: 19px; margin: 6px 0 4px; letter-spacing: -0.01em; }
+    h2 { font-size: 16px; margin: 0 0 4px; }
+    h3 { font-size: 15px; margin: 0; }
+    .muted { color: var(--muted); font-size: 12.5px; margin: 0; }
+    .btn { font-family: inherit; font-size: 12.5px; font-weight: 600; padding: 8px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--content); color: var(--fg); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn.primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .btn.full { width: 100%; }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { white-space: nowrap; flex: 0 0 auto; padding: 8px 13px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; }
+    .tab.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .cal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin-top: 12px; }
+    .cal-item { text-align: left; background: var(--content); border: 1px solid var(--border); border-radius: 12px; padding: 12px; color: var(--fg); cursor: pointer; width: 100%; }
+    .ex-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 10px; }
+    @media (min-width: 720px) { .ex-grid { grid-template-columns: 1fr 1fr; } }
+    .photos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .photo-box { position: relative; background: var(--content); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; aspect-ratio: 4 / 3; }
+    .photo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photo-tag { position: absolute; top: 6px; left: 6px; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px; background: rgba(15, 23, 42, 0.8); color: #fff; }
+    ul, ol { margin: 6px 0 0; padding-left: 18px; }
+    li { margin-bottom: 4px; color: var(--muted); font-size: 13px; }
+    .sets-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .set-pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 8px; border: 1px solid var(--border); font-size: 12.5px; color: var(--muted); cursor: pointer; user-select: none; }
+    .set-pill.done { border-color: var(--success); color: var(--success); background: var(--content); }
+    .log-input { width: 100%; max-width: 300px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--content); color: var(--fg); font-size: 13px; }
+    .timer-bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--border); padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); z-index: 40; }
+    .timer-inner { max-width: 960px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .timer-num { font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 18px; font-weight: 800; min-width: 56px; }
+    .toast { position: fixed; top: calc(14px + env(safe-area-inset-top)); right: 14px; background: var(--card); border: 1px solid var(--primary); color: var(--fg); padding: 10px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); display: none; z-index: 60; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="card">
+      <div class="row">
+        <div>
+          <span class="badge primary">Begoña · Mesociclo 1</span>
+          <span class="muted" style="margin-left:6px;">Fuerza Base · Cocina Familiar Compartida</span>
+          <h1>Plan Begoña — Entreno y Menús</h1>
+          <p class="muted">Fotos Inicio/Fin, vídeos verificados, 4 tomas (sin desayuno) y lista de compra familiar.</p>
+        </div>
+        <div class="row">
+          <button id="btn-theme" class="btn" type="button">Tema</button>
+          <button id="btn-export" class="btn" type="button">Copiar entreno</button>
+          <button id="btn-reset" class="btn" type="button">Reset</button>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs" id="nav-tabs"></nav>
+    <main id="app"></main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="timer-bar">
+    <div class="timer-inner">
+      <div class="row">
+        <span class="muted">Descanso:</span>
+        <span class="timer-num" id="timer-display">00:00</span>
+        <span class="muted" id="timer-label">Listo</span>
+      </div>
+      <div class="row" style="gap:5px;">
+        <button class="btn timer-preset" data-sec="45" type="button">45s</button>
+        <button class="btn timer-preset" data-sec="60" type="button">60s</button>
+        <button class="btn timer-preset" data-sec="90" type="button">90s</button>
+        <button class="btn timer-preset" data-sec="120" type="button">2:00</button>
+        <button class="btn" id="timer-stop" type="button">Parar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DATA = {"plan": [{"dia": "Lunes", "badge": "Gimnasio", "sesion": "Gimnasio A (G1)", "tab": "G1", "tipo": "fuerza", "nota": "Prensa, press mancuerna, remo polea, femoral, face pull y core (~45–50 min)"}, {"dia": "Martes", "badge": "Activo", "sesion": "Caminata rápida o Clase suave", "tab": "NUTRICION", "tipo": "agua", "nota": "35–45 min caminata viva o clase tipo pilates/movilidad"}, {"dia": "Miércoles", "badge": "Casa", "sesion": "Casa C1 (TRX + Gomas)", "tab": "C1", "tipo": "fuerza", "nota": "Remo TRX, flexiones inclinadas, búlgara, puente glúteo, gomas y plancha (~35 min)"}, {"dia": "Jueves", "badge": "Descanso", "sesion": "Descanso total", "tab": "PLAN", "tipo": "descanso", "nota": "Recuperación muscular y articular"}, {"dia": "Viernes", "badge": "Gimnasio", "sesion": "Gimnasio B (G2)", "tab": "G2", "tipo": "fuerza", "nota": "Peso muerto rumano, jalón neutro, hip thrust, press hombro, zancadas y dead bug (~45–50 min)"}, {"dia": "Sábado", "badge": "Opcional", "sesion": "Caminata / Actividad en familia", "tab": "NUTRICION", "tipo": "agua", "nota": "Movimiento libre sin fatiga de fuerza"}, {"dia": "Domingo", "badge": "Descanso", "sesion": "Descanso total", "tab": "PLAN", "tipo": "descanso", "nota": "Descanso semanal"}], "sessions": {"G1": {"titulo": "Sesión G1 — Gimnasio A", "subtitulo": "~45–50 min · Semanas 1–2 a RIR 2–3 (calibrando cargas con técnica limpia). Semanas 3–4 a RIR 1–2.", "ejercicios": [{"id": "Leg_Press", "nombre": "Prensa de piernas (alternativa a Sentadilla/Zancadas)", "series": 3, "reps": "8–10", "rir": "RIR 2–3 → 1–2", "descansoSec": 120, "descansoTxt": "2 min", "musculos": "Primarios: quadriceps · Secundarios: calves, glutes, hamstrings", "videoUrl": "https://www.youtube.com/watch?v=HDYTs0Yads4", "videoLabel": "Seated Leg Press Machine Tutorial", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leg_Press/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leg_Press/1.jpg"], "claves": ["Espalda y glúteo completamente pegados al respaldo durante todo el movimiento.", "Baja controlado hasta ~90° o máxima flexión sin que el sacro/glúteo se despegue del asiento.", "Empuja sin bloquear violentamente las rodillas al final."], "errores": ["Despegar la zona lumbar del respaldo en el punto más bajo.", "Colocar manos empujando las rodillas."]}, {"id": "Dumbbell_Bench_Press", "nombre": "Press banca con mancuernas", "series": 3, "reps": "8–12", "rir": "RIR 2–3 → 1–2", "descansoSec": 90, "descansoTxt": "90–120 s", "musculos": "Primarios: chest · Secundarios: shoulders, triceps", "videoUrl": "https://www.youtube.com/watch?v=SHsUIZiNdeY", "videoLabel": "Athlean-X — Dumbbell Bench Press", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Bench_Press/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Bench_Press/1.jpg"], "claves": ["Pies firmes en el suelo, escápulas retraídas y deprimidas contra el banco.", "Baja las mancuernas con codos a ~45° respecto al torso (protección clave para hombro de waterpolista).", "Llega hasta estiramiento cómodo a la altura del pecho con antebrazos verticales.", "Empuja en ligero arco hacia arriba sin chocar mancuernas ni perder posición escapular."], "errores": ["Abrir codos a 90° en T (pinzamiento anterior de hombro).", "Despegar hombros hacia delante arriba."]}, {"id": "Seated_Cable_Rows", "nombre": "Remo sentado en polea", "series": 3, "reps": "10–12", "rir": "RIR 2 → 1–2", "descansoSec": 90, "descansoTxt": "90 s", "musculos": "Primarios: middle back · Secundarios: biceps, lats, shoulders", "videoUrl": "https://www.youtube.com/watch?v=UCXxvVItLoM", "videoLabel": "Renaissance Periodization — Seated Cable Row", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Cable_Rows/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Cable_Rows/1.jpg"], "claves": ["Pecho alto, rodillas ligeramente flexionadas y espalda neutra.", "Permite una ligera protracción escapular adelante para estirar bien la espalda (sin redondear lumbar).", "Inicia retrayendo escápulas y tira de los codos hacia atrás hasta tocar el abdomen bajo; pausa breve.", "Controla el retorno en 2 s."], "errores": ["Balancear el tronco atrás con inercia lumbar.", "Encoger trapecios hacia las orejas."]}, {"id": "Seated_Leg_Curl", "nombre": "Curl femoral sentado", "series": 3, "reps": "10–12", "rir": "RIR 2 → 1–2", "descansoSec": 90, "descansoTxt": "90 s", "musculos": "Primarios: hamstrings", "videoUrl": "https://www.youtube.com/watch?v=Orxowest56U", "videoLabel": "Renaissance Periodization — Seated Leg Curl", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Leg_Curl/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Leg_Curl/1.jpg"], "claves": ["Alinea el eje de la máquina con tus rodillas y ajusta la almohadilla de muslos bien firme.", "Flexiona la rodilla llevando los talones atrás todo el rango posible y aprieta 1 s.", "Vuelve despacio (2–3 s) hasta extender casi por completo para aprovechar el estiramiento con cadera flexionada."], "errores": ["Despegar la espalda del respaldo para hacer fuerza con el tronco.", "Recortar el recorrido en extensión."]}, {"id": "Face_Pull", "nombre": "Face pull en polea", "series": 3, "reps": "15", "rir": "RIR 2", "descansoSec": 60, "descansoTxt": "60 s", "musculos": "Primarios: shoulders · Secundarios: middle back", "videoUrl": "https://www.youtube.com/watch?v=eIq5CB9JfKE", "videoLabel": "Athlean-X — Face Pull Proper Form", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Face_Pull/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Face_Pull/1.jpg"], "claves": ["Polea a la altura de la cara/pecho superior con cuerda; agarre neutro (pulgares apuntando hacia ti al tirar).", "Tira hacia la frente separando las manos mientras rotas externamente los hombros (posición de doble bíceps).", "Las manos deben acabar al menos a la altura o por detrás de los codos, nunca los codos por detrás de las manos.", "Aguanta 1 s en contracción y regresa controlado."], "errores": ["Cargar demasiado peso y convertirlo en un remo inclinado hacia atrás.", "Dejar rotación interna (codos atrás, manos adelante)."]}, {"id": "Pallof_Press", "nombre": "Pallof press en polea", "series": 2, "reps": "12/lado", "rir": "RIR 2", "descansoSec": 60, "descansoTxt": "60 s", "musculos": "Primarios: abdominals · Secundarios: chest, shoulders, triceps", "videoUrl": "https://www.youtube.com/watch?v=6wV02D5aAWA", "videoLabel": "Cable Pallof Press Tutorial", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pallof_Press/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pallof_Press/1.jpg"], "claves": ["Polea a altura del esternón, colócate de lado y da 1–2 pasos laterales para generar tensión constante.", "Pies a anchura de hombros, rodillas ligeramente flexionadas, abdomen y glúteos activados.", "Empuja el agarre recto al frente del esternón, aguanta 1–2 s resistiendo que el cable te gire el tronco y vuelve al pecho."], "errores": ["Rotar caderas o hombros hacia la polea.", "Desviar las manos hacia el lado del cable al extender."]}]}, "G2": {"titulo": "Sesión G2 — Gimnasio B", "subtitulo": "~45–50 min · Enfoque en fuerza de cadera, cadena posterior, postura y carga ósea segura.", "ejercicios": [{"id": "Stiff-Legged_Dumbbell_Deadlift", "nombre": "Peso muerto rumano con mancuernas", "series": 3, "reps": "8–10", "rir": "RIR 2–3 → 1–2", "descansoSec": 120, "descansoTxt": "2 min", "musculos": "Primarios: hamstrings · Secundarios: glutes, lower back", "videoUrl": "https://www.youtube.com/watch?v=zIJ2E001FgI", "videoLabel": "Dumbbell Romanian Deadlift Tutorial", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Stiff-Legged_Dumbbell_Deadlift/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Stiff-Legged_Dumbbell_Deadlift/1.jpg"], "claves": ["Mancuernas pegadas a los muslos, pecho alto y escápulas firmes.", "Rodillas con flexión suave fija (10–15°); empuja la cadera hacia atrás (bisagra) manteniendo la espalda neutra.", "Baja hasta notar buen estiramiento de isquios (bajo rodilla/media espinilla) y sube apretando glúteos sin arquear lumbar."], "errores": ["Alejar las mancuernas de las piernas o redondear la zona lumbar."]}, {"id": "Close-Grip_Front_Lat_Pulldown", "nombre": "Jalón al pecho agarre estrecho / neutro", "series": 3, "reps": "8–12", "rir": "RIR 2 → 1–2", "descansoSec": 90, "descansoTxt": "90–120 s", "musculos": "Primarios: lats · Secundarios: biceps, middle back, shoulders", "videoUrl": "https://www.youtube.com/watch?v=KgZqDuNx7rI", "videoLabel": "Neutral / Close Grip Lat Pulldown Tutorial", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Close-Grip_Front_Lat_Pulldown/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Close-Grip_Front_Lat_Pulldown/1.jpg"], "claves": ["Usa agarre neutro estrecho o medio (triángulo V o barra paralela) — muy amable con hombros y transferible a dominadas.", "Fija rodillas bajo el rodillo, ligera inclinación fija del torso (10–15°).", "Inicia deprimiendo escápulas y dirige los codos hacia abajo pegados a los costados hasta el pecho superior.", "Sube controlado hasta estirar por completo el dorsal."], "errores": ["Tirar hacia atrás balanceando el torso con cada repetición.", "Llevar los codos muy atrás redondeando los hombros adelante."]}, {"id": "Barbell_Hip_Thrust", "nombre": "Hip thrust (barra, mancuerna o máquina)", "series": 3, "reps": "8–12", "rir": "RIR 2 → 1–2", "descansoSec": 120, "descansoTxt": "2 min", "musculos": "Primarios: glutes · Secundarios: calves, hamstrings", "videoUrl": "https://www.youtube.com/watch?v=LM8XHLYJoYs", "videoLabel": "Bret Contreras — Proper Hip Thrust Form", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Hip_Thrust/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Hip_Thrust/1.jpg"], "claves": ["Apoya la parte inferior de los omóplatos en el banco, pies planos separados a anchura de caderas (tibias verticales arriba).", "Mantén la mirada al frente (barbilla ligeramente recogida) y empuja desde talones/mediopié extendiendo por completo la cadera.", "Aprieta glúteos 1 s arriba formando una línea recta hombros-rodillas sin hiperextender la espalda baja."], "errores": ["Mirar al techo arqueando la lumbar o colocar los pies demasiado cerca/lejos."]}, {"id": "Seated_Dumbbell_Press", "nombre": "Press de hombro sentado con mancuernas", "series": 2, "reps": "8–12", "rir": "RIR 2–3 → 1–2", "descansoSec": 90, "descansoTxt": "90 s", "musculos": "Primarios: shoulders · Secundarios: triceps", "videoUrl": "https://www.youtube.com/watch?v=HzIiNhHhhtA", "videoLabel": "Renaissance Periodization — Seated Dumbbell Shoulder Press", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Dumbbell_Press/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Dumbbell_Press/1.jpg"], "claves": ["Respaldo casi vertical (80–85°), espalda bien apoyada y abdomen firme.", "Sube las mancuernas manteniendo los codos ligeramente adelantados (~30°, plano escapular, no abiertos atrás).", "Baja controlado hasta la altura de los hombros/orejas y vuelve a extender."], "errores": ["Arquear la zona lumbar al empujar o encoger hombros."]}, {"id": "Dumbbell_Lunges", "nombre": "Zancadas con mancuernas", "series": 2, "reps": "8–10/pierna", "rir": "RIR 2–3 → 1–2", "descansoSec": 90, "descansoTxt": "90 s", "musculos": "Primarios: quadriceps · Secundarios: calves, glutes, hamstrings", "videoUrl": "https://www.youtube.com/watch?v=mAgbXQdd4LM", "videoLabel": "PureGym — Dumbbell Lunges Demo", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Lunges/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Lunges/1.jpg"], "claves": ["Mancuernas a los lados, pecho erguido y core firme.", "Da un paso controlado (hacia delante o hacia atrás; atrás es aún más suave para rodillas) y baja hasta ~90° en ambas rodillas.", "Empuja fuerte con la pierna delantera manteniendo rodilla alineada con el pie."], "errores": ["Golpear el suelo con la rodilla trasera o dar pasos demasiado cortos/inestables.", "Caminar sobre una cuerda floja (mantén anchura de caderas entre pies)."]}, {"id": "Dead_Bug", "nombre": "Bicho muerto (Dead Bug)", "series": 2, "reps": "8/lado", "rir": "Controlado", "descansoSec": 45, "descansoTxt": "45 s", "musculos": "Primarios: abdominals", "videoUrl": "https://www.youtube.com/watch?v=GbSC02oU3To", "videoLabel": "Dead Bug Guide — Physical Therapists", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dead_Bug/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dead_Bug/1.jpg"], "claves": ["Tumbado boca arriba, cadera y rodillas a 90°, brazos apuntando al techo.", "Pega la zona lumbar contra el suelo activando abdomen antes de moverte.", "Exhala lento mientras extiendes brazo derecho y pierna izquierda hasta casi tocar el suelo SIN despegar la lumbar.", "Vuelve al centro y alterna."], "errores": ["Ir rápido dejando un hueco bajo la espalda baja al estirar la pierna."]}]}, "C1": {"titulo": "Sesión C1 — Casa (TRX + Gomas)", "subtitulo": "~35 min · Calentamiento previo (5 min): movilidad de hombros, cadera y rotaciones torácicas.", "ejercicios": [{"id": "Suspended_Row", "nombre": "Remo invertido en TRX", "series": 3, "reps": "10–12", "rir": "RIR 2 → 1–2", "descansoSec": 90, "descansoTxt": "90 s", "musculos": "Primarios: middle back · Secundarios: biceps, lats", "videoUrl": "https://www.youtube.com/watch?v=fW_jdwZT804", "videoLabel": "TRX Row Tutorial", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Suspended_Row/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Suspended_Row/1.jpg"], "claves": ["Colócate debajo del punto de anclaje; avanza los pies hacia delante (o súbelos a una silla) para que 10–12 reps cuesten de verdad.", "Cuerpo en plancha rígida desde talones hasta hombros.", "Inicia juntando escápulas y tira llevando las manos hacia las costillas bajas, pausa 1 s arriba.", "Baja despacio (2 s) hasta extender brazos sin perder tensión escapular."], "errores": ["Dejar que la cadera caiga o dar golpe de cadera para subir.", "Tirar hacia el cuello encogiendo trapecio superior."]}, {"id": "Suspended_Push-Up", "nombre": "Flexiones en TRX", "series": 3, "reps": "8–12", "rir": "RIR 2 → 1–2", "descansoSec": 90, "descansoTxt": "90 s", "musculos": "Primarios: chest · Secundarios: shoulders, triceps", "videoUrl": "https://www.youtube.com/watch?v=jk4MGqOmjn4", "videoLabel": "TRX Push-Up Demo", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Suspended_Push-Up/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Suspended_Push-Up/1.jpg"], "claves": ["Ajusta las correas bajas (~15–30 cm del suelo); cuanto más horizontal el cuerpo, mayor dificultad.", "Bloquea abdomen y glúteos formando una línea recta cabeza-talones.", "Baja con codos a ~45° del torso (no a 90° abiertos) hasta notar estiramiento profundo en pectoral.", "Empuja separando el cuerpo del suelo sin que las correas rocen/desgarren los brazos."], "errores": ["Dejar caer la cadera (hiperextensión lumbar).", "Abrir demasiado los codos (estrés anterior de hombro)."]}, {"id": "Suspended_Split_Squat", "nombre": "Sentadilla búlgara en TRX", "series": 3, "reps": "8–10/pierna", "rir": "RIR 2 → 1–2", "descansoSec": 90, "descansoTxt": "90 s", "musculos": "Primarios: quadriceps · Secundarios: abductors, adductors, calves, glutes, hamstrings", "videoUrl": "https://www.youtube.com/watch?v=bMTfjhpqxTM", "videoLabel": "TRX Bulgarian Split Squat Form", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Suspended_Split_Squat/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Suspended_Split_Squat/1.jpg"], "claves": ["Coloca el empeine trasero en un estribo del TRX (~altura de rodilla) y da un paso firme hacia delante.", "Inclina ligeramente el torso (10–15°) y baja controlando en 2–3 s llevando la rodilla trasera hacia el suelo.", "Mantén la rodilla delantera alineada con la punta del pie (sin colapsar hacia dentro).", "Empuja fuerte a través de todo el pie delantero hasta extender cadera."], "errores": ["Quedarse demasiado cerca del anclaje (sobrecarga la rodilla).", "Perder estabilidad del pie delantero o arquear la zona lumbar."]}, {"id": "Single_Leg_Glute_Bridge", "nombre": "Puente de glúteo a una pierna", "series": 3, "reps": "10–12/lado", "rir": "RIR 2 → 1–2", "descansoSec": 60, "descansoTxt": "60 s", "musculos": "Primarios: glutes · Secundarios: hamstrings", "videoUrl": "https://www.youtube.com/watch?v=VUl8R0kn6v4", "videoLabel": "Single Leg Glute Bridge Tutorial", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Single_Leg_Glute_Bridge/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Single_Leg_Glute_Bridge/1.jpg"], "claves": ["Tumbada boca arriba con una rodilla flexionada y el pie firme en el suelo; la otra pierna elevada.", "Empuja fuerte a través del talón elevando la cadera hasta alinear rodilla-cadera-hombro.", "Pausa 1 s apretando el glúteo sin girar la pelvis ni arquear la espalda baja."], "errores": ["Impulsarte balanceando la pierna libre o dejar caer un lado de la cadera."]}, {"id": "Band_Pull_Apart", "nombre": "Separaciones de banda elástica", "series": 2, "reps": "15", "rir": "RIR 2", "descansoSec": 45, "descansoTxt": "45 s", "musculos": "Primarios: shoulders · Secundarios: middle back, traps", "videoUrl": "https://www.youtube.com/watch?v=3OYSIWaJJk4", "videoLabel": "Band Pull-Apart Tutorial", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Band_Pull_Apart/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Band_Pull_Apart/1.jpg"], "claves": ["Sujeta una goma ligera frente al pecho con brazos estirados (palmas arriba o neutras para más rotación externa).", "Abre los brazos llevando la goma al pecho mientras juntas escápulas atrás y abajo.", "Pausa 1 s y regresa sin perder del todo la tensión."], "errores": ["Arquear la espalda baja o encoger hombros hacia el cuello."]}, {"id": "Plank", "nombre": "Plancha abdominal activa", "series": 2, "reps": "30–45 s", "rir": "RIR 2 → 1–2", "descansoSec": 60, "descansoTxt": "60 s", "musculos": "Primarios: abdominals", "videoUrl": "https://www.youtube.com/watch?v=C-4YmV-g9lg", "videoLabel": "Front Plank Form Tutorial", "imgs": ["https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Plank/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Plank/1.jpg"], "claves": ["Antebrazos apoyados justo debajo de los hombros, cuerpo en línea recta cabeza-talones.", "Aprieta glúteos y abdomen (ligera retroversión pélvica) manteniendo respiración continua sin bloquear el aire."], "errores": ["Dejar caer la cadera hacia el suelo o subir demasiado el glúteo en pirámide."]}]}}, "nutricion": {"semana": [{"dia": "Lunes", "bloques": ["MM1", "C1", "M1", "N1"], "bloquesOtro": ["D1", "C1", "M1", "N1"], "kcal": 1616, "p": 135.6, "c": 157.9, "g": 54.3, "f": 22.9}, {"dia": "Martes", "bloques": ["MM2", "C2", "M2", "N2"], "bloquesOtro": ["D2", "C2", "M2", "N2"], "kcal": 1543, "p": 135.5, "c": 146.9, "g": 51.2, "f": 37.8}, {"dia": "Miércoles", "bloques": ["MM1", "C3", "M1", "N3_pollo"], "bloquesOtro": ["D1", "C3", "M1", "N3_pollo"], "kcal": 1673, "p": 131.9, "c": 162.3, "g": 59.8, "f": 27.8}, {"dia": "Jueves", "bloques": ["MM3", "C1", "M2", "N1"], "bloquesOtro": ["D3", "C1", "M2", "N1"], "kcal": 1589, "p": 140.8, "c": 145.9, "g": 54.3, "f": 24.4}, {"dia": "Viernes", "bloques": ["MM2", "C2", "M1", "N2"], "bloquesOtro": ["D2", "C2", "M1", "N2"], "kcal": 1532, "p": 136.1, "c": 145.4, "g": 49.9, "f": 36.0}, {"dia": "Sábado", "bloques": ["MM1", "C3", "M1", "N3_ternera"], "bloquesOtro": ["D1", "C3", "M1", "N3_ternera"], "kcal": 1696, "p": 131.8, "c": 160.9, "g": 62.6, "f": 27.8}, {"dia": "Domingo", "bloques": ["MM3", "C1", "M2", "N1"], "bloquesOtro": ["D3", "C1", "M2", "N1"], "kcal": 1589, "p": 140.8, "c": 145.9, "g": 54.3, "f": 24.4}], "bloques": {"Media Mañana": [{"id": "MM1", "titulo": "MM1 — Bol Yogur 0% + Avena + Arándanos + Nueces", "kcal": 350.8, "p": 26.5, "c": 36.3, "g": 12.4, "f": 5.2, "ingredientes": ["200 g Yogur griego natural 0% MG", "25 g Copos de avena integral", "70 g Arándanos frescos", "15 g Nueces peladas"]}, {"id": "MM2", "titulo": "MM2 — Tostada Integral + Tomate + Pavo + Café con Leche", "kcal": 315.6, "p": 27.4, "c": 27.2, "g": 10.9, "f": 3.4, "ingredientes": ["40 g Pan 100% integral de trigo", "40 g Tomate natural triturado/rallado", "8 g Aceite de oliva virgen extra", "80 g Pechuga de pavo en lonchas (>90% carne)", "150 g Leche de vaca desnatada"]}, {"id": "MM3", "titulo": "MM3 — Queso Burgos 0% + Yogur 0% + Almendras + Fresas", "kcal": 312.9, "p": 32.2, "c": 22.8, "g": 11.1, "f": 4.9, "ingredientes": ["125 g Queso fresco tipo Burgos 0% MG", "125 g Yogur griego natural 0% MG", "20 g Almendras naturales/tostadas sin sal", "120 g Fresas frescas"]}], "Comida (Compartida)": [{"id": "C1", "titulo": "C1 — Pollo + Arroz Basmati + Brócoli + Manzana", "kcal": 552.1, "p": 40.7, "c": 62.3, "g": 17.0, "f": 8.9, "ingredientes": ["140 g Pechuga de pollo sin piel", "40 g Arroz basmati", "200 g Brócoli fresco", "12 g Aceite de oliva virgen extra", "130 g Manzana con piel"]}, {"id": "C2", "titulo": "C2 — Lentejas + Pavo/Pollo + Verdura + Naranja", "kcal": 512.2, "p": 42.9, "c": 56.2, "g": 14.9, "f": 19.3, "ingredientes": ["160 g Lentejas cocidas (escurridas)", "100 g Pechuga de pavo sin piel", "150 g Tomate rojo fresco", "80 g Espinacas frescas", "12 g Aceite de oliva virgen extra", "130 g Naranja (pulpa)"]}, {"id": "C3", "titulo": "C3 — Salmón + Patata + Judías Verdes + Manzana", "kcal": 570.5, "p": 34.6, "c": 60.3, "g": 22.9, "f": 11.7, "ingredientes": ["135 g Salmón fresco atlántico", "170 g Patata blanca/amarilla", "180 g Judías verdes frescas", "4 g Aceite de oliva virgen extra", "130 g Manzana con piel"]}], "Merienda": [{"id": "M1", "titulo": "M1 — Yogur 0% + Plátano pequeño + Pistachos", "kcal": 273.8, "p": 22.8, "c": 28.5, "g": 9.1, "f": 3.9, "ingredientes": ["180 g Yogur griego natural 0% MG", "75 g Plátano (pulpa)", "18 g Pistachos naturales sin sal (pelados)"]}, {"id": "M2", "titulo": "M2 — Queso Batido 0% + Manzana + Almendras", "kcal": 284.6, "p": 22.2, "c": 30.0, "g": 10.5, "f": 5.6, "ingredientes": ["220 g Queso fresco batido 0% MG", "130 g Manzana con piel", "20 g Almendras naturales/tostadas sin sal"]}], "Cena (Compartida)": [{"id": "N1", "titulo": "N1 — Merluza/Bacalao + Boniato + Calabacín + Yogur 0%", "kcal": 439.2, "p": 45.6, "c": 30.8, "g": 15.8, "f": 5.0, "ingredientes": ["170 g Merluza fresca", "100 g Boniato / batata", "200 g Calabacín con piel", "12 g Aceite de oliva virgen extra", "125 g Yogur griego natural 0% MG"]}, {"id": "N2", "titulo": "N2 — Revuelto Claras + 1 Huevo + Pan Integral + Aguacate", "kcal": 430.4, "p": 42.9, "c": 33.5, "g": 14.9, "f": 9.5, "ingredientes": ["120 g Clara de huevo líquida/fresca", "60 g Huevo de gallina entero", "100 g Espinacas frescas", "150 g Tomate rojo fresco", "35 g Pan 100% integral de trigo", "45 g Aguacate Hass (pulpa)", "125 g Yogur griego natural 0% MG"]}, {"id": "N3_pollo", "titulo": "N3a — Burger Pollo/Pavo + Patata + Ensalada + Yogur 0%", "kcal": 477.5, "p": 48.0, "c": 37.2, "g": 15.4, "f": 7.0, "ingredientes": ["140 g Hamburguesa magra de pollo/pavo", "120 g Patata blanca/amarilla", "150 g Ensalada mixta (hojas verdes/pepino)", "100 g Pimiento rojo fresco", "10 g Aceite de oliva virgen extra", "125 g Yogur griego natural 0% MG"]}, {"id": "N3_ternera", "titulo": "N3b — Burger Ternera Magra (<5%) + Patata + Ensalada", "kcal": 501.4, "p": 47.9, "c": 35.9, "g": 18.2, "f": 7.0, "ingredientes": ["140 g Hamburguesa de ternera magra (<5% MG)", "120 g Patata blanca/amarilla", "150 g Ensalada mixta (hojas verdes/pepino)", "100 g Pimiento rojo fresco", "10 g Aceite de oliva virgen extra", "125 g Yogur griego natural 0% MG"]}]}, "begRaw": {"MM1": [["yogur_griego_0", 200], ["avena_copos", 25], ["arandanos", 70], ["nueces_peladas", 15]], "MM2": [["pan_integral", 40], ["tomate_triturado_natural", 40], ["aceite_oliva_virgen", 8], ["pavo_pechuga_lonchas", 80], ["leche_desnatada", 150]], "MM3": [["queso_fresco_burgos_0", 125], ["yogur_griego_0", 125], ["almendras_naturales", 20], ["fresas", 120]], "C1": [["pechuga_pollo", 140], ["arroz_basmati_crudo", 40], ["brocoli_crudo", 200], ["aceite_oliva_virgen", 12], ["manzana", 130]], "C2": [["lentejas_cocidas_bote", 160], ["pechuga_pavo", 100], ["tomate_fresco", 150], ["espinacas_crudas", 80], ["aceite_oliva_virgen", 12], ["naranja", 130]], "C3": [["salmon_fresco", 135], ["patata_cruda", 170], ["judias_verdes", 180], ["aceite_oliva_virgen", 4], ["manzana", 130]], "M1": [["yogur_griego_0", 180], ["platano", 75], ["pistachos_naturales", 18]], "M2": [["queso_fresco_batido_0", 220], ["manzana", 130], ["almendras_naturales", 20]], "N1": [["merluza", 170], ["boniato_crudo", 100], ["calabacin_crudo", 200], ["aceite_oliva_virgen", 12], ["yogur_griego_0", 125]], "N2": [["clara_huevo", 120], ["huevo_entero", 60], ["espinacas_crudas", 100], ["tomate_fresco", 150], ["pan_integral", 35], ["aguacate", 45], ["yogur_griego_0", 125]], "N3_pollo": [["hamburguesa_pollo_pavo", 140], ["patata_cruda", 120], ["ensalada_mixta", 150], ["pimiento_rojo", 100], ["aceite_oliva_virgen", 10], ["yogur_griego_0", 125]], "N3_ternera": [["hamburguesa_ternera_magra", 140], ["patata_cruda", 120], ["ensalada_mixta", 150], ["pimiento_rojo", 100], ["aceite_oliva_virgen", 10], ["yogur_griego_0", 125]]}, "famRaw": {"D1": [["yogur_griego_0", 250], ["queso_fresco_batido_0", 100], ["avena_copos", 45], ["arandanos", 80], ["nueces_peladas", 15]], "D2": [["pan_integral", 60], ["tomate_triturado_natural", 60], ["aceite_oliva_virgen", 10], ["pavo_pechuga_lonchas", 110], ["leche_desnatada", 250], ["naranja", 150]], "D3": [["pan_integral", 60], ["queso_fresco_burgos_0", 125], ["mermelada_sin_azucar", 30], ["yogur_griego_0", 150], ["almendras_naturales", 20], ["fresas", 120]], "C1": [["pechuga_pollo", 170], ["arroz_basmati_crudo", 60], ["brocoli_crudo", 200], ["aceite_oliva_virgen", 15], ["manzana", 150]], "C2": [["lentejas_cocidas_bote", 220], ["pechuga_pavo", 120], ["tomate_fresco", 150], ["espinacas_crudas", 80], ["aceite_oliva_virgen", 15], ["naranja", 150]], "C3": [["salmon_fresco", 160], ["patata_cruda", 240], ["judias_verdes", 180], ["aceite_oliva_virgen", 5], ["manzana", 150]], "M1": [["yogur_griego_0", 250], ["platano", 100], ["pistachos_naturales", 25]], "M2": [["pan_integral", 40], ["tomate_triturado_natural", 40], ["pavo_pechuga_lonchas", 90], ["almendras_naturales", 20], ["manzana", 150]], "N1": [["merluza", 200], ["boniato_crudo", 150], ["calabacin_crudo", 200], ["aceite_oliva_virgen", 15], ["yogur_griego_0", 125]], "N2": [["clara_huevo", 160], ["huevo_entero", 60], ["espinacas_crudas", 100], ["tomate_fresco", 150], ["pan_integral", 50], ["aguacate", 60], ["yogur_griego_0", 125]], "N3_pollo": [["hamburguesa_pollo_pavo", 160], ["patata_cruda", 160], ["ensalada_mixta", 150], ["pimiento_rojo", 100], ["aceite_oliva_virgen", 10], ["yogur_griego_0", 125]], "N3_ternera": [["hamburguesa_ternera_magra", 160], ["patata_cruda", 160], ["ensalada_mixta", 150], ["pimiento_rojo", 100], ["aceite_oliva_virgen", 10], ["yogur_griego_0", 125]]}, "mercado": {"arandanos": {"pasillo": "Frutería y Verdulería", "tienda": "Mercadona", "formato": "tarrina(s) 225 g", "ud_g": 225, "nombre": "Arándanos frescos"}, "fresas": {"pasillo": "Frutería y Verdulería", "tienda": "Mercadona", "formato": "tarrina(s) 250 g", "ud_g": 250, "nombre": "Fresas (o frutos rojos)"}, "naranja": {"pasillo": "Frutería y Verdulería", "tienda": "Mercadona", "formato": "pieza(s) ~150 g (malla 2-3 kg)", "ud_g": 150, "nombre": "Naranjas de mesa"}, "manzana": {"pasillo": "Frutería y Verdulería", "tienda": "Mercadona", "formato": "pieza(s) ~150 g", "ud_g": 150, "nombre": "Manzanas (Golden/Royal Gala/Fuji)"}, "platano": {"pasillo": "Frutería y Verdulería", "tienda": "Mercadona", "formato": "pieza(s) ~100 g pelado", "ud_g": 100, "nombre": "Plátanos de Canarias"}, "aguacate": {"pasillo": "Frutería y Verdulería", "tienda": "Mercadona", "formato": "pieza(s) ~180 g pulpa", "ud_g": 180, "nombre": "Aguacates Hass"}, "brocoli_crudo": {"pasillo": "Frutería y Verdulería", "tienda": "Mercadona", "formato": "pieza(s) ~400 g", "ud_g": 400, "nombre": "Brócoli fresco (o congelado)"}, "tomate_fresco": {"pasillo": "Frutería y Verdulería", "tienda": "Mercadona", "formato": "pieza(s) ~150 g", "ud_g": 150, "nombre": "Tomates de ensalada"}, "espinacas_crudas": {"pasillo": "Frutería y Verdulería", "tienda": "Mercadona", "formato": "bolsa(s) 300 g", "ud_g": 300, "nombre": "Espinacas frescas lavadas"}, "judias_verdes": {"pasillo": "Frutería y Verdulería", "tienda": "Mercadona", "formato": "bolsa(s) 400 g", "ud_g": 400, "nombre": "Judías verdes (frescas o congeladas)"}, "calabacin_crudo": {"pasillo": "Frutería y Verdulería", "tienda": "Mercadona", "formato": "pieza(s) ~250 g", "ud_g": 250, "nombre": "Calabacín"}, "pimiento_rojo": {"pasillo": "Frutería y Verdulería", "tienda": "Mercadona", "formato": "pieza(s) ~200 g", "ud_g": 200, "nombre": "Pimiento rojo"}, "ensalada_mixta": {"pasillo": "Frutería y Verdulería", "tienda": "Mercadona", "formato": "bolsa(s) 150 g", "ud_g": 150, "nombre": "Brotes tiernos / Ensalada gourmet bolsa"}, "patata_cruda": {"pasillo": "Frutería y Verdulería", "tienda": "Mercadona", "formato": "malla ~1 kg (o sueltas)", "ud_g": 1000, "nombre": "Patatas para cocer/horno"}, "boniato_crudo": {"pasillo": "Frutería y Verdulería", "tienda": "Mercadona", "formato": "pieza(s) ~250 g", "ud_g": 250, "nombre": "Boniato / batata"}, "pechuga_pollo": {"pasillo": "Carnicería y Pescadería", "tienda": "Mercadona", "formato": "bandeja(s) ~550 g", "ud_g": 550, "nombre": "Pechuga de pollo entera/fileteada sin piel"}, "pechuga_pavo": {"pasillo": "Carnicería y Pescadería", "tienda": "Mercadona", "formato": "bandeja(s) ~400 g", "ud_g": 400, "nombre": "Solomillo/pechuga de pavo fresco"}, "hamburguesa_pollo_pavo": {"pasillo": "Carnicería y Pescadería", "tienda": "Mercadona / Supercor", "formato": "pack 2 uds (~200 g) — revisar >90% carne", "ud_g": 200, "nombre": "Burger magra pollo/pavo (o carne picada pechuga)"}, "hamburguesa_ternera_magra": {"pasillo": "Carnicería y Pescadería", "tienda": "Supercor (carnicería al corte)", "formato": "encargo 160-200 g picada <5% MG", "ud_g": 160, "nombre": "Ternera extra magra (tapa/babilla picada al momento; evitar burger preparada grasa)"}, "salmon_fresco": {"pasillo": "Carnicería y Pescadería", "tienda": "Mercadona", "formato": "bandeja(s) 2 lomos (~320 g)", "ud_g": 320, "nombre": "Lomos de salmón fresco (o congelado al natural)"}, "merluza": {"pasillo": "Carnicería y Pescadería", "tienda": "Mercadona", "formato": "bolsa/bandeja ~400 g (lomos)", "ud_g": 400, "nombre": "Lomos de merluza o bacalao (fresco o congelado)"}, "yogur_griego_0": {"pasillo": "Lácteos, Huevos y Refrigerados", "tienda": "Mercadona", "formato": "tarrina(s) 500 g (+Proteínas Natural 0% Hacendado)", "ud_g": 500, "nombre": "Yogur +Proteínas Natural 0% MG Hacendado (10 g P/100 g)"}, "queso_fresco_batido_0": {"pasillo": "Lácteos, Huevos y Refrigerados", "tienda": "Mercadona", "formato": "tarrina(s) 500 g (Hacendado 0% MG)", "ud_g": 500, "nombre": "Queso fresco batido desnatado 0% MG Hacendado"}, "queso_fresco_burgos_0": {"pasillo": "Lácteos, Huevos y Refrigerados", "tienda": "Mercadona", "formato": "pack(s) 4×75 g (300 g) Hacendado 0% MG", "ud_g": 300, "nombre": "Queso fresco tipo Burgos 0% MG"}, "leche_desnatada": {"pasillo": "Lácteos, Huevos y Refrigerados", "tienda": "Mercadona", "formato": "brik(s) 1 L", "ud_g": 1000, "nombre": "Leche desnatada Hacendado (o semidesnatada si prefieres)"}, "pavo_pechuga_lonchas": {"pasillo": "Lácteos, Huevos y Refrigerados", "tienda": "Mercadona / Supercor", "formato": "blíster(s) ~150-200 g (>90% carne)", "ud_g": 150, "nombre": "Pechuga de pavo en lonchas Hacendado 92% carne (o Bienstar Supercor)"}, "clara_huevo": {"pasillo": "Lácteos, Huevos y Refrigerados", "tienda": "Mercadona", "formato": "botella(s) 1 L (30 claras, aguanta en nevera)", "ud_g": 1000, "nombre": "Claras líquidas pasteurizadas Hacendado"}, "huevo_entero": {"pasillo": "Lácteos, Huevos y Refrigerados", "tienda": "Mercadona", "formato": "media docena (6 uds ~360 g)", "ud_g": 360, "nombre": "Huevos camperos talla M/L"}, "pan_integral": {"pasillo": "Despensa, Panadería y Frutos Secos", "tienda": "Mercadona / Supercor", "formato": "barra/paquete ~450 g (100% integral)", "ud_g": 450, "nombre": "Pan 100% integral Hacendado (revisar: 1er ingrediente harina integral 100%)"}, "avena_copos": {"pasillo": "Despensa, Panadería y Frutos Secos", "tienda": "Mercadona", "formato": "paquete(s) 500 g (Bruggen/Hacendado)", "ud_g": 500, "nombre": "Copos de avena integral (dura ~3 semanas)"}, "arroz_basmati_crudo": {"pasillo": "Despensa, Panadería y Frutos Secos", "tienda": "Mercadona", "formato": "paquete(s) 1 kg (dura varias semanas)", "ud_g": 1000, "nombre": "Arroz basmati o largo Hacendado"}, "lentejas_cocidas_bote": {"pasillo": "Despensa, Panadería y Frutos Secos", "tienda": "Mercadona", "formato": "bote(s) 400 g peso escurrido (Hacendado)", "ud_g": 400, "nombre": "Lentejas cocidas en conserva (solo agua y sal)"}, "tomate_triturado_natural": {"pasillo": "Despensa, Panadería y Frutos Secos", "tienda": "Mercadona", "formato": "bote(s) 400 g (o tarrina tomate rallado refrigerado)", "ud_g": 400, "nombre": "Tomate natural triturado/rallado sin azúcar ni aceite"}, "mermelada_sin_azucar": {"pasillo": "Despensa, Panadería y Frutos Secos", "tienda": "Mercadona", "formato": "tarro(s) ~280 g (0% azúcares añadidos)", "ud_g": 280, "nombre": "Mermelada 0% azúcares añadidos (dura varias semanas)"}, "aceite_oliva_virgen": {"pasillo": "Despensa, Panadería y Frutos Secos", "tienda": "Mercadona", "formato": "botella 1 L (despensa)", "ud_g": 1000, "nombre": "Aceite de oliva virgen extra (AOVE)"}, "nueces_peladas": {"pasillo": "Despensa, Panadería y Frutos Secos", "tienda": "Mercadona", "formato": "bolsa(s) 200 g al natural sin sal", "ud_g": 200, "nombre": "Nueces peladas naturales Hacendado"}, "almendras_naturales": {"pasillo": "Despensa, Panadería y Frutos Secos", "tienda": "Mercadona", "formato": "bolsa(s) 200 g al natural/tostadas sin sal", "ud_g": 200, "nombre": "Almendras naturales/tostadas sin sal ni aceite"}, "pistachos_naturales": {"pasillo": "Despensa, Panadería y Frutos Secos", "tienda": "Mercadona", "formato": "bolsa(s) 200 g con cáscara ≈ 100 g pelados (o 150 g pelados)", "ud_g": 100, "nombre": "Pistachos tostados sin sal (100 g pelados ≈ 200 g con cáscara)"}}, "pasillos": ["Frutería y Verdulería", "Carnicería y Pescadería", "Lácteos, Huevos y Refrigerados", "Despensa, Panadería y Frutos Secos"]}};
+    const STORAGE_KEY = "entrenador_ai_begona_v1";
+    let state = { tab: "PLAN", checks: {}, logs: {}, theme: "dark", shopDays: 4, shopOffset: 1, shopScope: "familia", shopMode: "nevera", haveAtHome: {}, shopChecks: {} };
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (saved) state = { ...state, ...saved };
+    } catch (_) {}
+
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {} }
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.getElementById("btn-theme").textContent = state.theme === "dark" ? "Modo claro" : "Modo oscuro";
+    }
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(t._tid);
+      t._tid = setTimeout(() => { t.style.display = "none"; }, 2600);
+    }
+    function beep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine"; osc.frequency.value = 880; gain.gain.value = 0.12;
+        osc.connect(gain); gain.connect(ctx.destination); osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, 250);
+      } catch (_) {}
+    }
+    function getTodayIso() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+    function getTodaySemanaIdx() {
+      const jsDay = new Date().getDay();
+      return jsDay === 0 ? 6 : jsDay - 1;
+    }
+
+    const TABS = [
+      { id: "PLAN", label: "Semana" },
+      { id: "G1", label: "Gym G1" },
+      { id: "G2", label: "Gym G2" },
+      { id: "C1", label: "Casa C1" },
+      { id: "NUTRICION", label: "Menús" },
+      { id: "COMPRA", label: "Compra" }
+    ];
+
+    function renderTabs() {
+      const nav = document.getElementById("nav-tabs");
+      nav.innerHTML = TABS.map(t => `<button class="tab ${state.tab === t.id ? "active" : ""}" data-tab="${t.id}" type="button">${t.label}</button>`).join("");
+      nav.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", () => { state.tab = btn.dataset.tab; saveState(); render(); }));
+    }
+
+    function renderPlan() {
+      return `
+        <section class="card">
+          <div class="row">
+            <div>
+              <h2>Plan Semanal — Mesociclo 1</h2>
+              <p class="muted">3 sesiones de fuerza (2 Gym + 1 Casa) + 1–2 días de caminata o clase suave + 1–2 descansos.</p>
+            </div>
+            <span class="badge fuerza">RIR 2–3 (Sem 1–2) → RIR 1–2</span>
+          </div>
+          <div class="cal-grid">
+            ${DATA.plan.map(d => `
+              <button class="cal-item" data-open="${d.tab}" type="button">
+                <div class="row">
+                  <strong>${d.dia}</strong>
+                  <span class="badge ${d.tipo}">${d.badge}</span>
+                </div>
+                <div style="font-weight:700; margin-top:6px;">${d.sesion}</div>
+                <p class="muted" style="margin-top:4px;">${d.nota}</p>
+              </button>
+            `).join("")}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderStrength(key) {
+      const s = DATA.sessions[key];
+      return `
+        <div class="card">
+          <h2>${s.titulo}</h2>
+          <p class="muted" style="margin-top:4px;">${s.subtitulo}</p>
+        </div>
+        ${s.ejercicios.map((ex, i) => {
+          const logKey = `${key}:${ex.id}`;
+          const logVal = (state.logs[logKey] || "").replace(/"/g, "&quot;");
+          const pills = Array.from({ length: ex.series }, (_, idx) => {
+            const ck = `${key}:${ex.id}:${idx}`;
+            const done = !!state.checks[ck];
+            return `<label class="set-pill ${done ? "done" : ""}"><input type="checkbox" class="set-cb" data-k="${ck}" ${done ? "checked" : ""} />S${idx + 1}</label>`;
+          }).join("");
+          const photos = ex.imgs && ex.imgs.length >= 2 ? `
+            <div class="photos">
+              <div class="photo-box"><img loading="lazy" src="${ex.imgs[0]}" alt="${ex.nombre} inicio" /><span class="photo-tag">INICIO</span></div>
+              <div class="photo-box"><img loading="lazy" src="${ex.imgs[1]}" alt="${ex.nombre} final" /><span class="photo-tag">FINAL</span></div>
+            </div>` : "";
+          return `
+            <article class="card">
+              <div class="row">
+                <div>
+                  <h3>#${i + 1} · ${ex.nombre}</h3>
+                  <p class="muted" style="margin-top:2px;">${ex.musculos}</p>
+                </div>
+                <div class="row" style="gap:6px;">
+                  <span class="badge">${ex.series} × ${ex.reps}</span>
+                  <span class="badge fuerza">${ex.rir}</span>
+                  <button class="btn rest-btn" data-sec="${ex.descansoSec}" data-name="${ex.nombre}" type="button">⏱ ${ex.descansoTxt}</button>
+                </div>
+              </div>
+              <div class="ex-grid">
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                  ${photos}
+                  <a class="btn primary full" href="${ex.videoUrl}" target="_blank" rel="noopener noreferrer">▶ Ver vídeo (${ex.videoLabel}) ↗</a>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                  <div class="subcard">
+                    <strong style="font-size:13px;">Claves técnicas</strong>
+                    <ul>${ex.claves.map(c => `<li>${c}</li>`).join("")}</ul>
+                  </div>
+                  <div class="subcard">
+                    <strong style="font-size:13px; color:var(--warning);">Errores a evitar</strong>
+                    <ul>${ex.errores.map(e => `<li>${e}</li>`).join("")}</ul>
+                  </div>
+                </div>
+              </div>
+              <div class="sets-bar">
+                <div class="row" style="gap:6px;">${pills}</div>
+                <input class="log-input" data-lk="${logKey}" value="${logVal}" placeholder="Peso / reps / RIR real" />
+              </div>
+            </article>
+          `;
+        }).join("")}
+      `;
+    }
+
+    function computeShopping(daysCount, offsetDays, scope) {
+      const n = DATA.nutricion;
+      const startIdx = (getTodaySemanaIdx() + offsetDays) % 7;
+      const days = [];
+      const totals = {};
+      for (let i = 0; i < daysCount; i++) {
+        const dObj = n.semana[(startIdx + i) % 7];
+        days.push(dObj.dia);
+        dObj.bloques.forEach(bk => {
+          (n.begRaw[bk] || []).forEach(([aid, g]) => { totals[aid] = (totals[aid] || 0) + g; });
+        });
+        if (scope === "familia") {
+          dObj.bloquesOtro.forEach(bk => {
+            (n.famRaw[bk] || []).forEach(([aid, g]) => { totals[aid] = (totals[aid] || 0) + g; });
+          });
+        }
+      }
+      const byPasillo = {};
+      Object.entries(totals).sort((a, b) => a[0].localeCompare(b[0])).forEach(([aid, g]) => {
+        const meta = n.mercado[aid];
+        if (!meta) return;
+        const nUds = Math.ceil(g / meta.ud_g);
+        if (!byPasillo[meta.pasillo]) byPasillo[meta.pasillo] = [];
+        byPasillo[meta.pasillo].push({ id: aid, nombre: meta.nombre, gramos: Math.round(g), compra: `${nUds} × ${meta.formato}`, tienda: meta.tienda });
+      });
+      const grupos = n.pasillos.filter(p => byPasillo[p] && byPasillo[p].length).map(p => ({ pasillo: p, items: byPasillo[p] }));
+      return { days, grupos };
+    }
+
+    function renderNutricion() {
+      const n = DATA.nutricion;
+      if (!state.todayMenu) {
+        const def = n.semana[getTodaySemanaIdx()].bloques;
+        state.todayMenu = { MM: def[0], C: def[1], M: def[2], N: def[3], creatina: false, magnesio: false };
+      }
+      const tm = state.todayMenu;
+      const allMap = {};
+      Object.values(n.bloques).forEach(arr => arr.forEach(b => { allMap[b.id] = b; }));
+      const picked = [allMap[tm.MM], allMap[tm.C], allMap[tm.M], allMap[tm.N]].filter(Boolean);
+      let kcal = 0, p = 0, c = 0, g = 0, f = 0;
+      picked.forEach(b => { kcal += b.kcal; p += b.p; c += b.c; g += b.g; f += b.f; });
+
+      const makeSel = (label, key, cat) => `
+        <label style="display:flex; flex-direction:column; gap:4px; font-size:12.5px;">
+          <span class="muted">${label}</span>
+          <select class="menu-sel log-input" data-mkey="${key}" style="max-width:none;">
+            ${n.bloques[cat].map(b => `<option value="${b.id}" ${tm[key] === b.id ? "selected" : ""}>${b.titulo} (${Math.round(b.kcal)} kcal)</option>`).join("")}
+          </select>
+        </label>
+      `;
+
+      return `
+        <div class="card">
+          <div class="row">
+            <div>
+              <h2>Menú de Hoy — Begoña (4 Tomas Sin Desayuno)</h2>
+              <p class="muted" style="margin-top:3px;">Media Mañana + Comida compartida + Merienda + Cena compartida.</p>
+            </div>
+            <button id="btn-copy-meals" class="btn primary" type="button">Copiar comidas de hoy</button>
+          </div>
+          <div class="ex-grid" style="margin-top:12px;">
+            ${makeSel("Media Mañana", "MM", "Media Mañana")}
+            ${makeSel("Comida (compartida)", "C", "Comida (Compartida)")}
+            ${makeSel("Merienda", "M", "Merienda")}
+            ${makeSel("Cena (compartida)", "N", "Cena (Compartida)")}
+          </div>
+          <div class="row" style="margin-top:12px; gap:8px; justify-content:flex-start;">
+            <label class="set-pill ${tm.creatina ? "done" : ""}"><input type="checkbox" class="today-flag" data-fk="creatina" ${tm.creatina ? "checked" : ""} />Creatina 4–5 g</label>
+            <label class="set-pill ${tm.magnesio ? "done" : ""}"><input type="checkbox" class="today-flag" data-fk="magnesio" ${tm.magnesio ? "checked" : ""} />Magnesio noche</label>
+          </div>
+          <div class="subcard" style="margin-top:12px;">
+            <div class="row">
+              <strong>Total hoy: ${Math.round(kcal)} kcal</strong>
+              <span class="badge fuerza">P ${p.toFixed(1)}g · C ${c.toFixed(1)}g · G ${g.toFixed(1)}g · Fibra ${f.toFixed(1)}g</span>
+            </div>
+          </div>
+        </div>
+        ${Object.entries(n.bloques).map(([cat, list]) => `
+          <div class="card">
+            <h2>${cat} — Tus gramos exactos (en crudo)</h2>
+            <div style="display:flex; flex-direction:column; gap:10px; margin-top:8px;">
+              ${list.map(b => `
+                <div class="subcard">
+                  <div class="row">
+                    <strong style="font-size:13.5px;">${b.titulo}</strong>
+                    <span class="badge">${Math.round(b.kcal)} kcal · P ${b.p}g · C ${b.c}g · G ${b.g}g</span>
+                  </div>
+                  <ul>${b.ingredientes.map(i => `<li>${i}</li>`).join("")}</ul>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `).join("")}
+      `;
+    }
+
+    function renderCompra() {
+      const { days, grupos } = computeShopping(state.shopDays, state.shopOffset, state.shopScope);
+      const allItems = grupos.flatMap(g => g.items);
+      const toBuy = allItems.filter(it => !state.haveAtHome[it.id]);
+      const inCart = toBuy.filter(it => state.shopChecks[it.id]).length;
+      return `
+        <div class="card">
+          <h2>Lista de la Compra (3–5 días · Mercadona / Supercor)</h2>
+          <p class="muted" style="margin-top:4px;">Ventana: <strong>${days.join(" → ")}</strong> · Modo: <strong>${state.shopScope === "familia" ? "Unidad familiar (2)" : "Solo Begoña"}</strong> · Faltan: ${toBuy.length} (${inCart} en carro)</p>
+          <div class="row" style="margin-top:10px; gap:6px; justify-content:flex-start;">
+            <button class="btn shop-scope ${state.shopScope === "familia" ? "primary" : ""}" data-sc="familia" type="button">Unidad familiar (2)</button>
+            <button class="btn shop-scope ${state.shopScope === "solo" ? "primary" : ""}" data-sc="solo" type="button">Solo Begoña</button>
+          </div>
+          <div class="row" style="margin-top:8px; gap:6px; justify-content:flex-start;">
+            ${[3, 4, 5, 7].map(d => `<button class="btn shop-days ${state.shopDays === d ? "primary" : ""}" data-d="${d}" type="button">${d} días</button>`).join("")}
+            <button class="btn shop-offset" data-off="${state.shopOffset === 0 ? 1 : 0}" type="button">${state.shopOffset === 0 ? "Desde hoy" : "Desde mañana"}</button>
+          </div>
+          <div class="row" style="margin-top:8px; gap:6px; justify-content:flex-start;">
+            <button class="btn shop-mode ${state.shopMode === "nevera" ? "primary" : ""}" data-mode="nevera" type="button">1. Revisar nevera</button>
+            <button class="btn shop-mode ${state.shopMode === "super" ? "primary" : ""}" data-mode="super" type="button">2. Lista súper (${toBuy.length})</button>
+          </div>
+          <div class="row" style="margin-top:8px; gap:6px; justify-content:flex-start;">
+            <button id="btn-wa-shop" class="btn primary" type="button">Enviar compra por WhatsApp</button>
+            <button id="btn-reset-shop" class="btn" type="button">Reiniciar</button>
+          </div>
+        </div>
+        ${grupos.map(grupo => {
+          const visible = state.shopMode === "super" ? grupo.items.filter(it => !state.haveAtHome[it.id]) : grupo.items;
+          if (!visible.length) return "";
+          return `
+            <section class="card">
+              <h3>${grupo.pasillo}</h3>
+              <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+                ${visible.map(it => {
+                  const have = !!state.haveAtHome[it.id];
+                  const cart = !!state.shopChecks[it.id];
+                  if (state.shopMode === "nevera") {
+                    return `
+                      <div class="subcard" style="display:flex; align-items:center; justify-content:space-between; gap:10px; opacity:${have ? "0.6" : "1"};">
+                        <div style="flex:1; min-width:0;">
+                          <strong style="font-size:13.5px;">${it.nombre}</strong>
+                          <p class="muted" style="margin-top:2px;">Necesario: <strong>${it.gramos} g</strong> (${it.compra})</p>
+                        </div>
+                        <button class="btn have-toggle ${have ? "primary" : ""}" data-hid="${it.id}" type="button" style="flex-shrink:0;">${have ? "✓ Tengo" : "Me falta"}</button>
+                      </div>
+                    `;
+                  }
+                  return `
+                    <label class="subcard" style="display:flex; align-items:flex-start; gap:10px; cursor:pointer; opacity:${cart ? "0.5" : "1"};">
+                      <input type="checkbox" class="shop-cb" data-sid="${it.id}" ${cart ? "checked" : ""} style="margin-top:3px; transform:scale(1.15);" />
+                      <div style="flex:1; min-width:0;">
+                        <div class="row">
+                          <strong style="font-size:13.5px; text-decoration:${cart ? "line-through" : "none"};">${it.nombre}</strong>
+                          <span class="badge ${it.tienda.includes("Supercor") ? "hito" : ""}">${it.tienda}</span>
+                        </div>
+                        <p class="muted" style="margin-top:3px;"><strong>${it.compra}</strong> · exacto ${state.shopDays}d: ${it.gramos} g</p>
+                      </div>
+                    </label>
+                  `;
+                }).join("")}
+              </div>
+            </section>
+          `;
+        }).join("")}
+      `;
+    }
+
+    function bindEvents() {
+      document.querySelectorAll(".cal-item").forEach(el => el.addEventListener("click", () => {
+        const t = el.dataset.open;
+        if (t && t !== "PLAN") { state.tab = t; saveState(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+      }));
+      document.querySelectorAll(".set-cb").forEach(cb => cb.addEventListener("change", () => { state.checks[cb.dataset.k] = cb.checked; saveState(); render(); }));
+      document.querySelectorAll(".log-input").forEach(inp => {
+        if (inp.classList.contains("menu-sel")) return;
+        inp.addEventListener("input", () => { state.logs[inp.dataset.lk] = inp.value; saveState(); });
+      });
+      document.querySelectorAll(".rest-btn").forEach(b => b.addEventListener("click", () => startTimer(Number(b.dataset.sec), b.dataset.name)));
+      document.querySelectorAll(".menu-sel").forEach(sel => sel.addEventListener("change", () => { state.todayMenu[sel.dataset.mkey] = sel.value; saveState(); render(); }));
+      document.querySelectorAll(".today-flag").forEach(cb => cb.addEventListener("change", () => { state.todayMenu[cb.dataset.fk] = cb.checked; saveState(); render(); }));
+      const bcm = document.getElementById("btn-copy-meals");
+      if (bcm) bcm.addEventListener("click", async () => {
+        const tm = state.todayMenu;
+        const txt = `Comidas Begoña (${getTodayIso()}): ${tm.MM} + ${tm.C} + ${tm.M} + ${tm.N} | Creatina: ${tm.creatina ? "sí" : "no"} | Magnesio: ${tm.magnesio ? "sí" : "no"}`;
+        try { await navigator.clipboard.writeText(txt); showToast("Comidas copiadas"); } catch (_) { showToast("Copia manual requerida"); }
+      });
+      document.querySelectorAll(".shop-scope").forEach(b => b.addEventListener("click", () => { state.shopScope = b.dataset.sc; saveState(); render(); }));
+      document.querySelectorAll(".shop-days").forEach(b => b.addEventListener("click", () => { state.shopDays = Number(b.dataset.d); saveState(); render(); }));
+      document.querySelectorAll(".shop-offset").forEach(b => b.addEventListener("click", () => { state.shopOffset = Number(b.dataset.off); saveState(); render(); }));
+      document.querySelectorAll(".shop-mode").forEach(b => b.addEventListener("click", () => { state.shopMode = b.dataset.mode; saveState(); render(); }));
+      document.querySelectorAll(".have-toggle").forEach(b => b.addEventListener("click", () => { state.haveAtHome[b.dataset.hid] = !state.haveAtHome[b.dataset.hid]; saveState(); render(); }));
+      document.querySelectorAll(".shop-cb").forEach(cb => cb.addEventListener("change", () => { state.shopChecks[cb.dataset.sid] = cb.checked; saveState(); render(); }));
+      const bwa = document.getElementById("btn-wa-shop");
+      if (bwa) bwa.addEventListener("click", () => {
+        const { days, grupos } = computeShopping(state.shopDays, state.shopOffset, state.shopScope);
+        const lines = [`Lista compra ${state.shopScope === "familia" ? "familiar" : "Begoña"} (${state.shopDays} días: ${days.join(", ")}):`];
+        grupos.forEach(g => {
+          const missing = g.items.filter(it => !state.haveAtHome[it.id]);
+          if (!missing.length) return;
+          lines.push(`\n*${g.pasillo}*`);
+          missing.forEach(it => lines.push(`- ${it.nombre}: ${it.compra} (${it.tienda})`));
+        });
+        window.open("https://wa.me/?text=" + encodeURIComponent(lines.join("\n")), "_blank");
+      });
+      const brs = document.getElementById("btn-reset-shop");
+      if (brs) brs.addEventListener("click", () => { state.shopChecks = {}; state.haveAtHome = {}; saveState(); render(); showToast("Lista reiniciada"); });
+    }
+
+    function render() {
+      renderTabs();
+      const app = document.getElementById("app");
+      if (state.tab === "PLAN") app.innerHTML = renderPlan();
+      else if (state.tab === "NUTRICION") app.innerHTML = renderNutricion();
+      else if (state.tab === "COMPRA") app.innerHTML = renderCompra();
+      else app.innerHTML = renderStrength(state.tab);
+      bindEvents();
+    }
+
+    let timerId = null, rem = 0;
+    function fmt(s) { return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; }
+    function startTimer(sec, label) {
+      clearInterval(timerId); rem = sec;
+      document.getElementById("timer-display").textContent = fmt(rem);
+      document.getElementById("timer-label").textContent = label;
+      timerId = setInterval(() => {
+        rem -= 1;
+        if (rem <= 0) { clearInterval(timerId); document.getElementById("timer-display").textContent = "00:00"; document.getElementById("timer-label").textContent = "¡Siguiente serie!"; beep(); showToast(`Descanso terminado (${label})`); }
+        else document.getElementById("timer-display").textContent = fmt(rem);
+      }, 1000);
+    }
+    document.querySelectorAll(".timer-preset").forEach(b => b.addEventListener("click", () => startTimer(Number(b.dataset.sec), b.textContent)));
+    document.getElementById("timer-stop").addEventListener("click", () => { clearInterval(timerId); document.getElementById("timer-display").textContent = "00:00"; document.getElementById("timer-label").textContent = "Detenido"; });
+    document.getElementById("btn-theme").addEventListener("click", () => { state.theme = state.theme === "dark" ? "light" : "dark"; saveState(); applyTheme(); });
+    document.getElementById("btn-reset").addEventListener("click", () => { state.checks = {}; saveState(); render(); showToast("Checks reiniciados"); });
+    document.getElementById("btn-export").addEventListener("click", async () => {
+      const k = ["G1", "G2", "C1"].includes(state.tab) ? state.tab : "G1";
+      const s = DATA.sessions[k];
+      const lines = [`Registro Begoña sesión ${k} (${getTodayIso()}):`];
+      s.ejercicios.forEach(ex => {
+        const done = Array.from({ length: ex.series }, (_, i) => state.checks[`${k}:${ex.id}:${i}`]).filter(Boolean).length;
+        const note = state.logs[`${k}:${ex.id}`] || "sin nota";
+        lines.push(`- ${ex.id}: ${done}/${ex.series} series | ${note}`);
+      });
+      try { await navigator.clipboard.writeText(lines.join("\n")); showToast(`Registro de ${k} copiado`); } catch (_) { showToast("Copia manual requerida"); }
+    });
+
+    applyTheme();
+    render();
+  </script>
+</body>
+</html>
