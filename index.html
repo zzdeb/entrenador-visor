@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Entrenador AI" />
+  <meta name="apple-mobile-web-app-title" content="Plan Javier" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Entrenador AI — Mesociclo 1</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232563eb'/%3E%3Ctext x='50' y='64' text-anchor='middle' font-size='48' font-family='system-ui,sans-serif' font-weight='800' fill='white'%3EE%3C/text%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%232563eb'/%3E%3Ctext x='90' y='118' text-anchor='middle' font-size='88' font-family='system-ui,sans-serif' font-weight='800' fill='white'%3EE%3C/text%3E%3C/svg%3E" />
+  <title>Plan Javier — Entrenamiento y Nutrición</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232563eb'/%3E%3Ctext x='50' y='64' text-anchor='middle' font-size='48' font-family='system-ui,sans-serif' font-weight='800' fill='white'%3EJ%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%232563eb'/%3E%3Ctext x='90' y='118' text-anchor='middle' font-size='88' font-family='system-ui,sans-serif' font-weight='800' fill='white'%3EJ%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #0b1120;
@@ -260,10 +260,10 @@
     <header class="card">
       <div class="row">
         <div>
-          <span class="badge primary">Mesociclo 1</span>
+          <span class="badge primary">Javier · Mesociclo 1</span>
           <span class="muted" style="margin-left:6px;">25 dic – 13 ene · Waterpolo guiado 14 ene</span>
-          <h1>Entrenador AI — Visor Diario</h1>
-          <p class="muted">Fotos Inicio/Fin, vídeos verificados en YouTube, checklist de series y temporizador.</p>
+          <h1>Plan Javier — Entreno y Menús</h1>
+          <p class="muted">Fotos Inicio/Fin, vídeos verificados en YouTube, checklist de series y compra familiar.</p>
         </div>
         <div class="row">
           <button id="btn-theme" class="btn" type="button">Tema</button>
@@ -628,11 +628,11 @@
       return `
         <div class="card">
           <h2>Despensa y Compra (3–5 días · Mercadona / Supercor)</h2>
-          <p class="muted" style="margin-top:4px;">Ventana: <strong>${days.join(" → ")}</strong> · <strong>${state.shopScope === "familia" ? "Unidad familiar (2)" : "Solo yo"}</strong> · En casa: ${allItems.length - toBuy.length} · Por comprar: ${toBuy.length} (${inCart} en carro)</p>
+          <p class="muted" style="margin-top:4px;">Ventana: <strong>${days.join(" → ")}</strong> · <strong>${state.shopScope === "familia" ? "Unidad familiar (2)" : "Solo Javier"}</strong> · En casa: ${allItems.length - toBuy.length} · Por comprar: ${toBuy.length} (${inCart} en carro)</p>
 
           <div class="row" style="margin-top:10px; gap:6px; justify-content:flex-start;">
             <button class="btn shop-scope ${state.shopScope === "familia" ? "primary" : ""}" data-sc="familia" type="button">Unidad familiar (2)</button>
-            <button class="btn shop-scope ${state.shopScope === "solo" ? "primary" : ""}" data-sc="solo" type="button">Solo yo</button>
+            <button class="btn shop-scope ${state.shopScope === "solo" ? "primary" : ""}" data-sc="solo" type="button">Solo Javier</button>
           </div>
 
           <div class="row" style="margin-top:8px; gap:6px; justify-content:flex-start;">
