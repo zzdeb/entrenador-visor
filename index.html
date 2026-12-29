@@ -400,8 +400,13 @@
       `;
     }
 
+    function escHtml(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
     function renderStrength(key) {
       const s = DATA.sessions[key];
+      if (!s) return renderCalendar();
       const extras = s.extras ? `
         <div class="card">
           <h3>Movilidad articular sin material (5 min)</h3>
@@ -415,7 +420,7 @@
         ${extras}
         ${s.ejercicios.map((ex, i) => {
           const logKey = `${key}:${ex.id}`;
-          const logVal = (state.logs[logKey] || "").replace(/"/g, "&quot;");
+          const logVal = escHtml(state.logs[logKey] || "");
           const pills = Array.from({ length: ex.series }, (_, idx) => {
             const ck = `${key}:${ex.id}:${idx}`;
             const done = !!state.checks[ck];
@@ -526,7 +531,14 @@
         allMap[ov.M] ? ov.M : def[2],
         allMap[ov.N] ? ov.N : def[3]
       ];
-      return { iso, fechaTxt: formatShortDate(d), dia: dayObj.dia, bloques: chosen, bloquesBegona: dayObj.bloquesBegona || [] };
+      const defBeg = dayObj.bloquesBegona || [];
+      const begChosen = [
+        defBeg[0],
+        (ov.C && n.begRaw && n.begRaw[ov.C]) ? ov.C : defBeg[1],
+        defBeg[2],
+        (ov.N && n.begRaw && n.begRaw[ov.N]) ? ov.N : defBeg[3]
+      ].filter(Boolean);
+      return { iso, fechaTxt: formatShortDate(d), dia: dayObj.dia, bloques: chosen, bloquesBegona: begChosen };
     }
 
     function computeWindowShopping(daysCount, offsetDays, scope) {
@@ -576,9 +588,11 @@
 
     function renderNutricion() {
       const n = DATA.nutricion;
+      const todayIso = getTodayIso();
       const def = n.semana[getTodaySemanaIdx()].bloques;
-      if (!state.todayMenu) {
-        state.todayMenu = { D: def[0], C: def[1], M: def[2], N: def[3], extra: false, creatina: false, magnesio: false };
+      if (!state.todayMenu || state.todayMenu.iso !== todayIso) {
+        state.todayMenu = { iso: todayIso, D: def[0], C: def[1], M: def[2], N: def[3], extra: false, creatina: false, magnesio: false };
+        saveState();
       }
       const tm = state.todayMenu;
       const allMap = {};
@@ -1037,6 +1051,7 @@
     }
 
     function render() {
+      if (!TABS.some(t => t.id === state.tab)) state.tab = "CALENDARIO";
       renderTabs();
       const app = document.getElementById("app");
       if (state.tab === "CALENDARIO") app.innerHTML = renderCalendar();

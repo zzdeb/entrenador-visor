@@ -201,7 +201,14 @@
         allMap[ov.M] ? ov.M : def[2],
         allMap[ov.N] ? ov.N : def[3]
       ];
-      return { iso, fechaTxt: formatShortDate(d), dia: dayObj.dia, bloques: chosen, bloquesOtro: dayObj.bloquesOtro || [] };
+      const defOtro = dayObj.bloquesOtro || [];
+      const otroChosen = [
+        defOtro[0],
+        (ov.C && n.famRaw && n.famRaw[ov.C]) ? ov.C : defOtro[1],
+        defOtro[2],
+        (ov.N && n.famRaw && n.famRaw[ov.N]) ? ov.N : defOtro[3]
+      ].filter(Boolean);
+      return { iso, fechaTxt: formatShortDate(d), dia: dayObj.dia, bloques: chosen, bloquesOtro: otroChosen };
     }
 
     const TABS = [
@@ -279,6 +286,10 @@
       `;
     }
 
+    function escHtml(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
     function renderStrength(key) {
       const s = DATA.sessions[key];
       if (!s) return renderPlan();
@@ -289,7 +300,7 @@
         </div>
         ${s.ejercicios.map((ex, i) => {
           const logKey = `${key}:${ex.id}`;
-          const logVal = (state.logs[logKey] || "").replace(/"/g, "&quot;");
+          const logVal = escHtml(state.logs[logKey] || "");
           const pills = Array.from({ length: ex.series }, (_, idx) => {
             const ck = `${key}:${ex.id}:${idx}`;
             const done = !!state.checks[ck];
@@ -375,9 +386,11 @@
 
     function renderNutricion() {
       const n = DATA.nutricion;
+      const todayIso = getTodayIso();
       const def = n.semana[getTodaySemanaIdx()].bloques;
-      if (!state.todayMenu) {
-        state.todayMenu = { MM: def[0], C: def[1], M: def[2], N: def[3], creatina: false, magnesio: false };
+      if (!state.todayMenu || state.todayMenu.iso !== todayIso) {
+        state.todayMenu = { iso: todayIso, MM: def[0], C: def[1], M: def[2], N: def[3], creatina: false, magnesio: false };
+        saveState();
       }
       const tm = state.todayMenu;
       const allMap = {};
